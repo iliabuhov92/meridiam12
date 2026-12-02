@@ -19,3 +19,8 @@ body, button, a, .brand-caption, .topline .descriptor, .card .content,
 .communication a, .phone-panel > span, .phone-panel strong {
   font-family: "Meridiam Text", Arial, Helvetica, sans-serif;
 }
+
+/* Keep both symbols in 3D and all literal contact details in a single face. */
+.technical-term, #contactValue, .max-mark {
+  font-family: Arial, Helvetica, sans-serif;
+}
