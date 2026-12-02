@@ -34,13 +34,12 @@ function renderContactLabel(element, label) {
     element.textContent = label;
     return;
   }
-  const rIndex = index + 'Teleg'.length;
-  const letter = document.createElement('span');
-  letter.style.fontFamily = '"Meridiam Latin Marks", sans-serif';
-  letter.style.textTransform = 'uppercase';
-  letter.textContent = 'r';
+  const word = document.createElement('span');
+  word.style.fontFamily = '"Meridiam Latin Marks", sans-serif';
+  word.style.textTransform = 'uppercase';
+  word.textContent = 'Telegram';
   const text = document.createElement('span');
-  text.append(label.slice(0, rIndex), letter, label.slice(rIndex + 1));
+  text.append(label.slice(0,index), word, label.slice(index+8));
   element.replaceChildren(text);
 }
 
