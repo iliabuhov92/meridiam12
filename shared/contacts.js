@@ -23,10 +23,10 @@ document.addEventListener('keydown', event => {
 
 const contactPanel = document.getElementById('contactPanel');
 const contacts = {
- phone: {title:'Телефон Меридиам', value:'+7 (906) 489-19-49', copy:'+79064891949', href:'tel:+79064891949', action:'Позвонить'},
+ phone: {title:'Телефон студии', value:'+7 (906) 489-19-49', copy:'+79064891949', href:'tel:+79064891949', action:'Позвонить'},
  telegram: {title:'Telegram', value:'@Meridiam_st', href:'https://t.me/Meridiam_st', action:'Открыть Telegram'},
  email: {title:'Электронная почта', value:'meridiamstudio@mail.ru', href:'mailto:meridiamstudio@mail.ru', action:'Написать письмо'},
- max: {title:'MAX — адрес профиля', value:'web.max.ru/154154235', href:'https://web.max.ru/154154235', action:'Открыть MAX'}
+ max: {title:'Профиль в MAX', value:'web.max.ru/154154235', href:'https://web.max.ru/154154235', action:'Открыть MAX'}
 };
 let selectedContact = null;
 contactRail.querySelectorAll('[data-channel]').forEach(button => {
@@ -56,7 +56,7 @@ document.getElementById('copyContact').addEventListener('click', async () => {
   const range = document.createRange();
   range.selectNodeContents(document.getElementById('contactValue'));
   const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
-  status.textContent = 'Выделено — скопируйте вручную';
+  status.textContent = 'Текст выделен. Скопируйте его вручную.';
  }
 });
 })();
