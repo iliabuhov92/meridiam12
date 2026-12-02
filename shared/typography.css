@@ -21,6 +21,11 @@ body, button, a, .brand-caption, .topline .descriptor, .card .content,
 }
 
 /* Keep both symbols in 3D and all literal contact details in a single face. */
-.technical-term, #contactValue, .max-mark {
+#contactValue, .max-mark {
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.technical-term {
+  font-family: "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  font-weight: 300;
 }
