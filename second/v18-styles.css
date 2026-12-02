@@ -263,3 +263,22 @@ html,body,button,a,input,textarea,select{font-family:Arial,Helvetica,sans-serif}
  .home-link{top:calc(100% + 16px)}
 }
 @media(max-height:559px){.directions-title{top:30%;font-size:15px}}
+
+/* Keep the carousel geometry and hide its decorative track. */
+.orbit-trace{visibility:hidden}
+.sky{animation:none}
+.sky::after{
+  inset:0;
+  background:inherit;
+  filter:brightness(1.36);
+  -webkit-mask-image:radial-gradient(ellipse 54% 13% at 65% 18%,#000 12%,transparent 100%);
+  mask-image:radial-gradient(ellipse 54% 13% at 65% 18%,#000 12%,transparent 100%);
+  transform:none;
+  opacity:0;
+  animation:earth-horizon-pulse 9s ease-in-out infinite;
+}
+@keyframes earth-horizon-pulse{
+  0%,100%{opacity:0}
+  50%{opacity:.68}
+}
+@media(prefers-reduced-motion:reduce){.sky::after{animation:none}}
