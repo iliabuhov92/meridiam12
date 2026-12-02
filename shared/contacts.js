@@ -28,17 +28,36 @@ const contacts = {
  email: {title:'Электронная почта', value:'meridiamstudio@mail.ru', href:'mailto:meridiamstudio@mail.ru', action:'Написать письмо'},
  max: {title:'Профиль в MAX', value:'web.max.ru/154154235', href:'https://web.max.ru/154154235', action:'Открыть MAX'}
 };
+function renderContactLabel(element, label) {
+  const index = label.indexOf('Telegram');
+  if (index === -1) {
+    element.textContent = label;
+    return;
+  }
+  const rIndex = index + 'Teleg'.length;
+  const letter = document.createElement('span');
+  letter.style.fontFamily = '"Meridiam Latin Marks", sans-serif';
+  letter.style.textTransform = 'uppercase';
+  letter.textContent = 'r';
+  const text = document.createElement('span');
+  text.append(label.slice(0, rIndex), letter, label.slice(rIndex + 1));
+  element.replaceChildren(text);
+}
+
 let selectedContact = null;
 contactRail.querySelectorAll('[data-channel]').forEach(button => {
+ const label = button.querySelector('.contact-label');
+ if (label) renderContactLabel(label, label.textContent);
  button.addEventListener('click', () => {
   const key = button.dataset.channel;
   const open = contactPanel.hidden || selectedContact !== key;
   selectedContact = key;
   const item = contacts[key];
-  document.getElementById('contactTitle').textContent = item.title;
+  renderContactLabel(document.getElementById('contactTitle'), item.title);
   document.getElementById('contactValue').textContent = item.value;
   const link = document.getElementById('contactLink');
-  link.href = item.href; link.textContent = item.action;
+  link.href = item.href;
+  renderContactLabel(link, item.action);
   link.target = item.href.startsWith('https:') ? '_blank' : '_self';
   link.rel = 'noopener noreferrer';
   document.getElementById('copyStatus').textContent = '';
