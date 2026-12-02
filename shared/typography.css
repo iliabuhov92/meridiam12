@@ -36,11 +36,3 @@ body, button, a, .brand-caption, .topline .descriptor, .card .content,
   font-family: "Meridiam Latin Marks", "Meridiam Text", sans-serif !important;
   font-synthesis: none;
 }
-
-
-/* Use one typeface for contact labels, values and actions on both pages. */
-.communication,
-.communication * {
-  font-family: Arial, Helvetica, sans-serif !important;
-  text-transform: none !important;
-}
