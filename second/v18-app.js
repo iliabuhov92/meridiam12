@@ -127,7 +127,8 @@ function renderLabel(element, label) {
   // The brand font maps some Latin letters to Cyrillic-looking glyphs.
   const prefix = document.createElement('span');
   prefix.lang = 'en';
-  prefix.style.fontFamily = 'Arial, Helvetica, sans-serif';
+  prefix.style.fontFamily = '"Helvetica Neue", "Segoe UI", system-ui, sans-serif';
+  prefix.style.fontWeight = '300';
   prefix.style.textTransform = 'none';
   prefix.textContent = latin[0];
   element.replaceChildren(prefix, label.slice(latin[0].length));
