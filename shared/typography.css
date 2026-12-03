@@ -38,3 +38,24 @@ body, button, a, .brand-caption, .topline .descriptor, .card .content,
   font-family: "Meridiam Latin Marks", "Meridiam Text", sans-serif !important;
   font-synthesis: none;
 }
+
+/* Match the brand's regular stroke to the geometric Latin marks. */
+.intro p,
+.explore span,
+.home-link,
+.nav button,
+.close,
+.communication button,
+.communication a,
+.communication .contact-label,
+.phone-panel > span {
+  font-family: "Meridiam Text", Arial, sans-serif;
+  font-weight: 500;
+  color: #fff;
+}
+.intro p { line-height: 1.65; }
+.technical-term { color: inherit; font-weight: inherit; }
+.communication .max-mark {
+  font-family: "Meridiam Latin Marks", "Meridiam Text", sans-serif;
+  font-weight: 500;
+}
