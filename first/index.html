@@ -85,9 +85,14 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
   transition: opacity 1.8s cubic-bezier(.35,0,.25,1) .15s;
 }
 #experience:not(.ready) :is(.scene, .cosmos, .sun-flare, .hint),
-.fonts-pending #experience :is(.scene, .cosmos, .sun-flare, .hint) { opacity: 0; }
+.fonts-pending #experience :is(.scene, .cosmos, .sun-flare, .hint),
+.typing-intro #experience :is(.scene,.cosmos,.sun-flare,.hint) { opacity: 0; }
 #experience :is(.brand,.intro) { transition:opacity .9s ease,transform .65s ease; }
 .fonts-pending #experience :is(.brand,.intro,.explore-wrap) { opacity:0 !important; visibility:hidden; }
+.typing-intro #experience :is(.planet-trigger,.explore-wrap) { visibility:hidden; }
+.opening-caption { font:inherit; }
+.intro-letter { font-style:normal; animation: intro-type .10s linear both; animation-delay:var(--letter-delay); }
+@keyframes intro-type { from { opacity:0; } to { opacity:1; } }
 #experience.departing :is(.brand,.intro) { transition:opacity .65s ease,transform .65s ease; }
 #experience:not(.ready) :is(.planet-trigger, .explore-wrap) { visibility: hidden; }
 .loading:has(span) { visibility: hidden; }
@@ -102,7 +107,7 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 <div class="cosmos" aria-hidden="true"><canvas id="stars"></canvas></div>
 <header class="brand">
 <h1 class="wordmark">Меридиам</h1>
-<p class="brand-sub"><span></span>Студия интерактивных решений</p>
+<p class="brand-sub"><span></span><b class="opening-caption">Студия интерактивных решений</b></p>
 </header>
 <section class="intro" aria-label="О студии"><h2>Делаем ценность<br>вашего продукта<br><em>очевидной.</em></h2><p>Создаём интерактивные сайты<br class="desktop-break"> и <span class="technical-term">3D</span>-презентации, которые привлекают внимание, раскрывают преимущества и помогают бизнесу продавать.</p></section>
 <div class="scene" id="scene" aria-hidden="true"></div>
@@ -120,9 +125,39 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 <script src="../shared/contacts.js?rev=telegram-meridiam"></script>
 <script>
 (() => {
-  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-    document.documentElement.classList.remove('fonts-pending');
-  }));
+  const html = document.documentElement;
+  function reveal() {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      let ticks = 0;
+      html.classList.add('typing-intro');
+      const targets = document.querySelectorAll('.wordmark, .opening-caption, .intro h2, .intro p');
+      for (const target of targets) {
+        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        for (const node of nodes) {
+          const fragment = document.createDocumentFragment();
+          for (const char of node.textContent) {
+            if (/\s/.test(char)) { fragment.append(char); continue; }
+            const letter = document.createElement('i');
+            letter.className = 'intro-letter';
+            letter.style.setProperty('--letter-delay', (ticks++ * 10) + 'ms');
+            letter.textContent = char;
+            fragment.append(letter);
+          }
+          node.replaceWith(fragment);
+        }
+        ticks += 10;
+      }
+      requestAnimationFrame(() => {
+        html.classList.remove('fonts-pending');
+        setTimeout(() => html.classList.remove('typing-intro'), ticks * 10 + 100);
+      });
+    } else {
+      html.classList.remove('fonts-pending');
+    }
+  }
   if (!document.fonts) { reveal(); return; }
   Promise.allSettled([
     document.fonts.load('400 24px Meridiam', 'Меридиам'),
