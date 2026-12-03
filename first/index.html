@@ -76,7 +76,23 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 .brand-sub,.intro h2,.intro p,.explore span{text-transform:none;letter-spacing:.015em}
 .intro h2,.explore span{font-weight:600;line-height:1.2}
 .intro p{font-weight:400;line-height:1.55;color:#eaf3fa}
-</style><link rel="stylesheet" href="../shared/typography.css?rev=mobile-contrast"></head>
+</style><link rel="stylesheet" href="../shared/typography.css?rev=mobile-contrast"><style>
+/* The text paints immediately. The existing 3D scene fades in when ready. */
+#experience .scene,
+#experience .cosmos,
+#experience .sun-flare,
+#experience .hint {
+  transition: opacity 1.15s ease-out;
+}
+#experience:not(.ready) :is(.scene, .cosmos, .sun-flare, .hint) { opacity: 0; }
+#experience:not(.ready) :is(.planet-trigger, .explore-wrap) { visibility: hidden; }
+.loading:has(span) { visibility: hidden; }
+#experience.departing .cosmos { transition: transform 4.6s cubic-bezier(.45,0,.3,1); }
+#experience.departing .hint { transition: opacity .65s ease, transform .65s ease; }
+@media (prefers-reduced-motion: reduce) {
+  #experience :is(.scene, .cosmos, .sun-flare, .hint) { transition: none; }
+}
+</style></head>
 <body>
 <main class="experience" id="experience">
 <div class="cosmos" aria-hidden="true"><canvas id="stars"></canvas></div>
@@ -88,7 +104,7 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 <div class="scene" id="scene" aria-hidden="true"></div>
 <div class="planet" id="planet"><div class="sun-flare" aria-hidden="true"></div>
 <button class="planet-trigger" id="planet-trigger" aria-label="Показать кнопку «Исследовать возможности»" aria-expanded="false"></button>
-<svg class="monogram" viewBox="0 0 1000 1000" aria-hidden="true"><defs><filter id="aura" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter><filter id="core" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter><path id="m-path" d="M 259.556 920.889 C 148.444 846.222 88.889 710.222 93.333 564.444 C 92.444 427.556 139.556 275.556 235.556 133.333 L 509.333 456.000 L 782.222 133.333 C 880.889 282.667 918.222 424.000 915.556 564.444 C 915.556 718.222 851.556 856.889 741.333 920.889" stroke-linejoin="miter"/><filter id="mist" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter><linearGradient id="silver" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#a4dbe8" stop-opacity=".8"/><stop offset=".26" stop-color="#91c6db" stop-opacity=".88"/><stop offset=".52" stop-color="#6f94c9" stop-opacity=".60"/><stop offset=".76" stop-color="#9ed6e3" stop-opacity=".8"/><stop offset="1" stop-color="#658cb3" stop-opacity=".55"/></linearGradient><radialGradient id="whisper"><stop stop-color="#9cdfff" stop-opacity=".16"/><stop offset=".28" stop-color="#688bd5" stop-opacity=".07"/><stop offset="1" stop-color="#688bd5" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke-linecap="round"><use href="#m-path" stroke="#6578c4" stroke-width="24" filter="url(#mist)" opacity=".22"/><use href="#m-path" stroke="#5098c2" stroke-width="12" filter="url(#aura)" opacity=".45"/><use href="#m-path" stroke="url(#silver)" stroke-width="4" filter="url(#core)" opacity=".7"/><use href="#m-path" stroke="url(#silver)" stroke-width="2.2"/></g><g fill="url(#whisper)"><circle cx="235.556" cy="133.333" r="70"/><circle cx="782.222" cy="133.333" r="70"/><circle cx="509.333" cy="456" r="60"/></g></svg>
+<svg class="monogram" style="visibility:hidden" viewBox="0 0 1000 1000" aria-hidden="true"><defs><filter id="aura" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter><filter id="core" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter><path id="m-path" d="M 259.556 920.889 C 148.444 846.222 88.889 710.222 93.333 564.444 C 92.444 427.556 139.556 275.556 235.556 133.333 L 509.333 456.000 L 782.222 133.333 C 880.889 282.667 918.222 424.000 915.556 564.444 C 915.556 718.222 851.556 856.889 741.333 920.889" stroke-linejoin="miter"/><filter id="mist" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter><linearGradient id="silver" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#a4dbe8" stop-opacity=".8"/><stop offset=".26" stop-color="#91c6db" stop-opacity=".88"/><stop offset=".52" stop-color="#6f94c9" stop-opacity=".60"/><stop offset=".76" stop-color="#9ed6e3" stop-opacity=".8"/><stop offset="1" stop-color="#658cb3" stop-opacity=".55"/></linearGradient><radialGradient id="whisper"><stop stop-color="#9cdfff" stop-opacity=".16"/><stop offset=".28" stop-color="#688bd5" stop-opacity=".07"/><stop offset="1" stop-color="#688bd5" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke-linecap="round"><use href="#m-path" stroke="#6578c4" stroke-width="24" filter="url(#mist)" opacity=".22"/><use href="#m-path" stroke="#5098c2" stroke-width="12" filter="url(#aura)" opacity=".45"/><use href="#m-path" stroke="url(#silver)" stroke-width="4" filter="url(#core)" opacity=".7"/><use href="#m-path" stroke="url(#silver)" stroke-width="2.2"/></g><g fill="url(#whisper)"><circle cx="235.556" cy="133.333" r="70"/><circle cx="782.222" cy="133.333" r="70"/><circle cx="509.333" cy="456" r="60"/></g></svg>
 <div class="explore-wrap" id="explore-wrap"><button class="explore" id="explore"><span>Исследовать возможности</span></button></div>
 </div>
 <div class="hint" id="hint"><span class="hint-orbit"></span><span class="desktop-hint">Наведи курсор на планету</span><span class="touch-hint">Коснись планеты</span></div>
