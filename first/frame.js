@@ -59,15 +59,17 @@ function paintStars(t){ctx.clearRect(0,0,W,H);for(const s of starData){const alp
 resizeStars();
 let renderer;
 try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});}catch(e){document.getElementById('loading').textContent='Для объёмной сцены включи WebGL в браузере';return;}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);document.getElementById('scene').appendChild(renderer.domElement);
+const mobileScene = matchMedia("(max-width: 760px) and (pointer: coarse), (max-width: 600px)").matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobileScene ? 1.5 : 2));renderer.setClearColor(0x000000,0);document.getElementById('scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.z=3.8;
 const group=new THREE.Group();scene.add(group);
-const geometry=new THREE.SphereGeometry(1,128,96),loader=new THREE.TextureLoader();
+const geometry=new THREE.SphereGeometry(1, mobileScene ? 80 : 128, mobileScene ? 56 : 96),loader=new THREE.TextureLoader();
 const manager=new THREE.LoadingManager();manager.onLoad=()=>{root.classList.add('ready');if(loadFailed){const l=document.getElementById('loading');l.textContent='Не удалось загрузить поверхность Земли. Обнови страницу.';l.style.opacity='1';}};
 const texLoader=new THREE.TextureLoader(manager);
 function texture(url){return texLoader.load(url,undefined,undefined,()=>{loadFailed=true;});}
 const day=texture('earth-day.jpg'),night=texture('earth-night.png'),clouds=texture('earth-clouds.jpg');
-const nightDetail = texture('earth-night-8k.jpg');
+// The existing night texture supplies city lights on the smaller mobile canvas.
+const nightDetail = mobileScene ? night : texture('earth-night-8k.jpg');
 const textureAnisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 [day, night, nightDetail, clouds].forEach(map => {
  map.anisotropy = textureAnisotropy;
