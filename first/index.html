@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#02060d"><meta name="description" content="Меридиам — студия интерактивных решений. Делаем ценность вашего продукта очевидной.">
 <title>Меридиам — студия интерактивных решений</title>
 <link rel="preload" href="meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=type-glow-2"><script defer src="three.min.js"></script><script defer src="frame.js?v=dark-limb-20261113-3"></script>
+<link rel="stylesheet" href="style.css?v=type-glow-2"><script defer src="three.min.js"></script><script defer src="frame.js?v=mobile-earth"></script>
 <style>.hint,.frame-note,.frame-index{display:none!important}.planet{--diameter:min(78vh,68vw);top:55%}.experience{background:#02060b}.nebula{opacity:.28}@media(max-width:760px){.planet{--diameter:min(100vw,49svh);top:67%}}.sun-flare{position:absolute;z-index:2;left:12%;top:17%;width:160px;height:160px;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,#fffef0 0, #fff9da 2%,#ffd69b99 5%,#ffb25d38 14%,#ff941514 32%,transparent 65%)}.sun-flare:before,.sun-flare:after{content:"";position:absolute;inset:48% 0;background:linear-gradient(90deg,transparent,#ffcc8580,#fff9e8,#ffcc8580,transparent);transform:rotate(-42deg);filter:blur(1px)}.sun-flare:after{inset:49% 12%;transform:rotate(66deg)}@media(min-width:761px){.brand,.intro{top:6vh}.intro .fine-line{position:absolute;top:-18px;margin:0}.intro h2{line-height:1.15;padding-top:3px}}.cosmos{background:#010308 url("cosmos-approved.png") center center/cover no-repeat}
 @media(max-width:760px){.cosmos{background-size:auto 100%;background-position:center}}
 /* Visible, slow ice-blue pulse with crisp letter interiors. */
@@ -84,7 +84,7 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 #experience .hint {
   transition: opacity 1.8s cubic-bezier(.35,0,.25,1) .15s;
 }
-#experience:not(.ready) :is(.scene, .cosmos, .sun-flare, .hint),
+#experience:not(.ready) :is(.scene, .sun-flare, .hint),
 .fonts-pending #experience :is(.scene, .cosmos, .sun-flare, .hint),
 .typing-intro #experience :is(.scene,.cosmos,.sun-flare,.hint) { opacity: 0; }
 #experience :is(.brand,.intro) { transition:opacity .9s ease,transform .65s ease; }
@@ -96,7 +96,9 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 #experience.departing :is(.brand,.intro) { transition:opacity .65s ease,transform .65s ease; }
 #experience:not(.ready) :is(.planet-trigger, .explore-wrap) { visibility: hidden; }
 .loading:has(span) { visibility: hidden; }
+#experience :is(.scene,.sun-flare,.hint){transition-delay:.95s}
 #experience.departing .cosmos { transition: transform 4.6s cubic-bezier(.45,0,.3,1); }
+#experience.departing :is(.scene,.sun-flare){transition-delay:0s}
 #experience.departing .hint { transition: opacity .65s ease, transform .65s ease; }
 @media (prefers-reduced-motion: reduce) {
   #experience :is(.scene,.cosmos,.sun-flare,.hint,.brand,.intro) { transition: none; }
@@ -129,7 +131,7 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
   function reveal() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) {
-      const letterInterval = 25;
+      const letterInterval = 35;
       let ticks = 0;
       html.classList.add('typing-intro');
       const targets = document.querySelectorAll('.wordmark, .opening-caption, .intro h2, .intro p');
