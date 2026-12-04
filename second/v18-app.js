@@ -134,12 +134,20 @@ function renderLabel(element, label) {
   element.replaceChildren(prefix, label.slice(latin[0].length));
 }
 
+gallery.classList.add("gallery-photo-loading");
 const els = DATA.map((item, index) => {
   const card = document.createElement('button');
   card.className = 'card';
   card.type = 'button';
   card.setAttribute('aria-label', item.label);
-  card.innerHTML = `<picture><source media="(max-width: 699px)" srcset="${item.mobile}"><img class="photo" alt="" draggable="false" decoding="async" src="${item.img}"></picture><div class="depth-shade" aria-hidden="true"></div><div class="rim"></div><div class="content"></div><div class="hover-desc"></div>`;
+  const distanceFromStart = Math.abs(normalize(index - START));
+  const imagePriority = distanceFromStart <= 2 ? 'high' : 'low';
+  card.innerHTML = `<picture><source media="(max-width: 699px)" srcset="${item.mobile}"><img class="photo" alt="" draggable="false" decoding="async" fetchpriority="${imagePriority}" src="${item.img}"></picture><div class="depth-shade" aria-hidden="true"></div><div class="rim"></div><div class="content"></div><div class="hover-desc"></div>`;
+  const photo = card.querySelector('.photo');
+  const showCard = () => card.classList.add('image-ready');
+  photo.addEventListener('load', showCard, {once:true});
+  photo.addEventListener('error', showCard, {once:true});
+  if (photo.complete && photo.naturalWidth) showCard();
   renderLabel(card.querySelector('.content'), item.label);
   card.querySelector('.hover-desc').textContent = item.hover;
   card.addEventListener('click', event => {
@@ -214,7 +222,8 @@ function layout() {
     }
     card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px),${(y - cardHeight / 2).toFixed(2)}px,0) perspective(1400px) rotateY(${tilt.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
     const distance = (depth + 1) / 2;
-    card.style.opacity = (.48 + distance * .52).toFixed(3);
+    const mobileBackdrop = mobile && depth < .4 ? .55 : 1;
+    card.style.opacity = ((.48 + distance * .52) * mobileBackdrop).toFixed(3);
     card.querySelector('.depth-shade').style.opacity = (.42 * (1 - distance)).toFixed(3);
     card.style.zIndex = String(mobile && index === frontIndex ? 300 : Math.round((depth + 1) * 100));
     const isActive = index === frontIndex;
@@ -405,12 +414,20 @@ function openCard(index) {
   document.getElementById('close').focus({preventScroll: true});
 }
 function closeCard() { preview.close(); }
-preview.addEventListener('close', () => {
-  if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
+let contactRequested = false;
+document.getElementById('previewContact')?.addEventListener('click', () => {
+  contactRequested = true;
+  closeCard();
 });
-preview.addEventListener('keydown', event => {
-  // The close button is the only interactive element inside this dialog.
-  if (event.key === 'Tab') { event.preventDefault(); document.getElementById('close').focus(); }
+preview.addEventListener('close', () => {
+  if (contactRequested) {
+    contactRequested = false;
+    const contactToggle = document.getElementById('contactToggle');
+    contactToggle.focus({preventScroll:true});
+    if (contactToggle.getAttribute('aria-expanded') === 'false') contactToggle.click();
+  } else if (previousFocus?.isConnected) {
+    previousFocus.focus({preventScroll:true});
+  }
 });
 document.getElementById('close').addEventListener('click', closeCard);
 preview.addEventListener('click', event => { if (event.target === preview) closeCard(); });
