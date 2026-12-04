@@ -2,6 +2,7 @@
 'use strict';const DATA = [
   {
     "label": "Промышленное оборудование и техника",
+    "coverMotion": "equipment",
     "img": "v18-desktop-card_01.jpg",
     "mobile": "v18-mobile-card_01.jpg",
     "hover": "Покажите технику в работе до встречи.",
@@ -13,6 +14,7 @@
   },
   {
     "label": "Строительство и недвижимость",
+    "coverMotion": "property",
     "img": "v18-desktop-card_02.jpg",
     "mobile": "v18-mobile-card_02.jpg",
     "hover": "Помогите покупателю примерить пространство.",
@@ -24,6 +26,7 @@
   },
   {
     "label": "Инженерия",
+    "coverMotion": "engineering",
     "img": "v18-desktop-card_03.jpg",
     "mobile": "v18-mobile-card_03.jpg",
     "hover": "Объясните, как устроена система.",
@@ -35,6 +38,7 @@
   },
   {
     "label": "Мебель",
+    "coverMotion": "furniture",
     "img": "v18-desktop-card_04.jpg",
     "mobile": "v18-mobile-card_04.jpg",
     "hover": "Покажите мебель в интерьере.",
@@ -46,6 +50,7 @@
   },
   {
     "label": "Техника и авто",
+    "coverMotion": "auto",
     "demo": "demo.html?show=auto",
     "img": "v18-desktop-card_05.jpg",
     "mobile": "v18-mobile-card_05.jpg",
@@ -58,6 +63,7 @@
   },
   {
     "label": "IT и цифровые продукты",
+    "coverMotion": "digital",
     "img": "v18-desktop-card_06.jpg",
     "mobile": "v18-mobile-card_06.jpg",
     "hover": "Покажите продукт на реальной задаче.",
@@ -82,6 +88,7 @@
   },
   {
     "label": "Интеллектуальные и интерактивные услуги",
+    "coverMotion": "services",
     "img": "v18-desktop-card_08.jpg",
     "mobile": "v18-mobile-card_08.jpg",
     "hover": "Покажите, за что платит заказчик.",
@@ -93,6 +100,7 @@
   },
   {
     "label": "Медицина",
+    "coverMotion": "medicine",
     "img": "v18-desktop-card_09.jpg",
     "mobile": "v18-mobile-card_09.jpg",
     "hover": "Объясните, как проходит процедура.",
@@ -104,6 +112,7 @@
   },
   {
     "label": "Выставки",
+    "coverMotion": "exhibitions",
     "img": "v18-desktop-card_10.jpg",
     "mobile": "v18-mobile-card_10.jpg",
     "hover": "Помогите найти участников и стенды.",
@@ -115,6 +124,7 @@
   },
   {
     "label": "Интернет-магазины",
+    "coverMotion": "commerce",
     "img": "v18-desktop-card_11.jpg",
     "mobile": "v18-mobile-card_11.jpg",
     "hover": "Помогите выбрать товар и оформить заказ.",
@@ -126,6 +136,7 @@
   },
   {
     "label": "Территории и пространства",
+    "coverMotion": "landscape",
     "img": "v18-desktop-card_12.jpg",
     "mobile": "v18-mobile-card_12.jpg",
     "hover": "Покажите, как устроено пространство.",
@@ -137,6 +148,7 @@
   },
   {
     "label": "Индивидуальный проект",
+    "coverMotion": "custom",
     "img": "v18-desktop-card_13.jpg",
     "mobile": "v18-mobile-card_13.jpg",
     "hover": "Подберём формат под вашу задачу.",
