@@ -2,7 +2,7 @@
 <title>МЕРИДИАМ — интерактивная галерея V18</title>
 <link rel="preload" href="v18-meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="v18-meridiam-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="v18-styles.css?rev=direction-details"><style>
+<link rel="stylesheet" href="v18-styles.css?rev=direction-type"><style>
 body.transition-prepared .gallery,body.transition-prepared .nav,
 body.transition-prepared .communication,body.transition-prepared .mobile-note,
 body.transition-prepared .hint,body.transition-prepared .directions-title{opacity:0}
@@ -13,7 +13,20 @@ body.transition-prepared .gallery{translate:0 28px}
  .gallery,.nav,.communication,.mobile-note,.hint,.directions-title{transition:none}
  body.transition-prepared .gallery{translate:none}
 }
-</style><link rel="stylesheet" href="../shared/contacts.css"><link rel="stylesheet" href="../shared/typography.css?rev=mobile-contrast"></head><body><main class="stage" id="stage" aria-label="Вторая страница студии МЕРИДИАМ — направления"><div class="sky" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="orbit-trace" aria-hidden="true"></div>
+</style><link rel="stylesheet" href="../shared/contacts.css"><link rel="stylesheet" href="../shared/typography.css?rev=mobile-contrast"><style>
+.preview-inner .preview-text h2,
+.preview-inner .preview-text h3,
+.preview-inner .preview-text p,
+.preview-inner .preview-action {
+  font-family: "Meridiam Text", Arial, sans-serif;
+  font-weight: 500;
+  font-synthesis: none;
+  letter-spacing: .025em;
+  color: #fff;
+  text-shadow: 0 0 9px #40baff35;
+}
+.preview-inner .preview-text p { line-height: 1.65; }
+</style></head><body><main class="stage" id="stage" aria-label="Вторая страница студии МЕРИДИАМ — направления"><div class="sky" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="orbit-trace" aria-hidden="true"></div>
 <header class="topline">
   <div class="brand">
     <h1 class="brand-logo">Меридиам</h1>
@@ -33,7 +46,7 @@ body.transition-prepared .gallery{translate:0 28px}
   <button type="button" class="close" id="close" aria-label="Закрыть">×</button>
   <article class="preview-inner">
     <img alt="" id="previewImage">
-    <a class="preview-action preview-demo" id="previewDemo" target="_blank" rel="noopener" hidden>Посмотреть демо<span>Демо студии · в новой вкладке</span></a>
+    <a class="preview-action preview-demo" id="previewDemo" target="_top" hidden>Посмотреть демо<span>Демо студии</span></a>
     <div class="preview-text">
       <h2 id="previewTitle"></h2>
       <section><h3>Кому подходит</h3><p id="previewAudience"></p></section>
@@ -43,7 +56,7 @@ body.transition-prepared .gallery{translate:0 28px}
     </div>
   </article>
 </dialog></main>
-<script src="v18-app.js?rev=direction-details"></script><script>
+<script src="v18-app.js?rev=direction-type"></script><script>
 window.addEventListener('message', event => {
  if (event.origin !== location.origin || event.source !== window.parent) return;
  if (event.data?.type === 'meridiam:prepare') document.body.classList.add('transition-prepared');
