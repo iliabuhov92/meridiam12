@@ -51,33 +51,31 @@ body.transition-prepared .gallery{translate:0 28px}
   .gallery:not(.dragging) .card.is-active.image-ready[data-cover-motion="restaurant"] .rim::after {
     animation: restaurant-card-light 1.35s .45s ease-in-out;
   }
-  #preview[open][data-cover-motion="restaurant"] #previewImage {
-    transform-origin: 57% 62%;
-    animation: restaurant-camera 3s .4s cubic-bezier(.25,.5,.3,1) both;
-  }
+  #preview[open][data-cover-motion="restaurant"] .preview-cover::before,
   #preview[open][data-cover-motion="restaurant"] .preview-cover::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse at 76% 43%, #ffbf7940, transparent 23%),
-                radial-gradient(ellipse at 88% 36%, #a2caff38, transparent 18%);
-    animation: restaurant-window-light 3s .4s ease-in-out both;
+  }
+  #preview[open][data-cover-motion="restaurant"] .preview-cover::before {
+    background: radial-gradient(ellipse at 20% 32%, #ffc37655, transparent 27%),
+                radial-gradient(ellipse at 46% 25%, #ffd09242, transparent 22%);
+    animation: restaurant-ambient-light 5.8s .4s ease-in-out infinite both;
+  }
+  #preview[open][data-cover-motion="restaurant"] .preview-cover::after {
+    background: radial-gradient(ellipse at 78% 46%, #b6d6ff45, transparent 21%),
+                radial-gradient(ellipse at 93% 44%, #a2caff38, transparent 19%);
+    animation: restaurant-ambient-light 7.2s 1.3s ease-in-out infinite both;
   }
   @keyframes restaurant-card-light {
     0% { opacity: 0; background-position: 130% 0; }
     38%, 60% { opacity: .72; }
     100% { opacity: 0; background-position: -30% 0; }
   }
-  @keyframes restaurant-camera {
-    from { transform: scale(1); }
-    to { transform: scale(1.055); }
-  }
-  @keyframes restaurant-window-light {
-    0%, 100% { opacity: 0; }
-    30% { opacity: .28; }
-    54% { opacity: .12; }
-    74% { opacity: .36; }
+  @keyframes restaurant-ambient-light {
+    0%, 100% { opacity: .10; }
+    50% { opacity: .65; }
   }
 }
 </style></head><body><main class="stage" id="stage" aria-label="Вторая страница студии МЕРИДИАМ — направления"><div class="sky" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="orbit-trace" aria-hidden="true"></div>
