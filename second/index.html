@@ -37,6 +37,49 @@ body.transition-prepared .gallery{translate:0 28px}
   letter-spacing: .012em;
 }
 .preview-inner .preview-text section + section { margin-top: 1.65rem; }
+
+.preview-cover { position: relative; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-cover-motion="restaurant"] .rim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(112deg, transparent 30%, #ffdbab35 50%, transparent 70%) 130% 0 / 220% 100% no-repeat;
+    opacity: 0;
+  }
+  .gallery:not(.dragging) .card.is-active.image-ready[data-cover-motion="restaurant"] .rim::after {
+    animation: restaurant-card-light 1.35s .45s ease-in-out;
+  }
+  #preview[open][data-cover-motion="restaurant"] #previewImage {
+    transform-origin: 57% 62%;
+    animation: restaurant-camera 3s .4s cubic-bezier(.25,.5,.3,1) both;
+  }
+  #preview[open][data-cover-motion="restaurant"] .preview-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 76% 43%, #ffbf7940, transparent 23%),
+                radial-gradient(ellipse at 88% 36%, #a2caff38, transparent 18%);
+    animation: restaurant-window-light 3s .4s ease-in-out both;
+  }
+  @keyframes restaurant-card-light {
+    0% { opacity: 0; background-position: 130% 0; }
+    38%, 60% { opacity: .72; }
+    100% { opacity: 0; background-position: -30% 0; }
+  }
+  @keyframes restaurant-camera {
+    from { transform: scale(1); }
+    to { transform: scale(1.055); }
+  }
+  @keyframes restaurant-window-light {
+    0%, 100% { opacity: 0; }
+    30% { opacity: .28; }
+    54% { opacity: .12; }
+    74% { opacity: .36; }
+  }
+}
 </style></head><body><main class="stage" id="stage" aria-label="Вторая страница студии МЕРИДИАМ — направления"><div class="sky" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="orbit-trace" aria-hidden="true"></div>
 <header class="topline">
   <div class="brand">
@@ -56,7 +99,7 @@ body.transition-prepared .gallery{translate:0 28px}
 <dialog class="preview" id="preview" aria-labelledby="previewTitle">
   <button type="button" class="close" id="close" aria-label="Закрыть">×</button>
   <article class="preview-inner">
-    <img alt="" id="previewImage">
+    <div class="preview-cover"><img alt="" id="previewImage"></div>
     <a class="preview-action preview-demo" id="previewDemo" target="_top" hidden>Посмотреть демо<span>Демо студии</span></a>
     <div class="preview-text">
       <h2 id="previewTitle"></h2>
@@ -67,7 +110,7 @@ body.transition-prepared .gallery{translate:0 28px}
     </div>
   </article>
 </dialog></main>
-<script src="v18-app.js?rev=card-zoom"></script><script>
+<script src="v18-app.js?rev=restaurant-motion"></script><script>
 window.addEventListener('message', event => {
  if (event.origin !== location.origin || event.source !== window.parent) return;
  if (event.data?.type === 'meridiam:prepare') document.body.classList.add('transition-prepared');
