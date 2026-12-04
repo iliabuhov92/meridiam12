@@ -294,12 +294,6 @@ html,body,button,a,input,textarea,select{font-family:Arial,Helvetica,sans-serif}
 .gallery.gallery-photo-loading .card:not(.image-ready){visibility:hidden}
 .card.image-ready .photo{animation:gallery-photo-in .34s ease-out both}
 @keyframes gallery-photo-in{from{opacity:0}to{opacity:1}}
-.preview-contact{
-  margin-top:18px;min-height:44px;padding:8px 17px;border:1px solid #91bbd67d;
-  border-radius:24px;background:#102434;color:#fff;
-  font:500 14px/1.35 "Meridiam Text",Arial,sans-serif;
-}
-.preview-contact:hover,.preview-contact:focus-visible{background:#1d394c;border-color:#c0dff2}
 @media(max-width:699px){
   .card:not(.is-active) .content,.card:not(.is-active) .hover-desc{visibility:hidden}
   .card.is-active .content{font-size:15px}
