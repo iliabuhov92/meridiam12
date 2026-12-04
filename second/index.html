@@ -40,43 +40,160 @@ body.transition-prepared .gallery{translate:0 28px}
 
 .preview-cover { position: relative; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .card[data-cover-motion="restaurant"] .rim::after {
+  .card[data-cover-motion] .rim::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(112deg, transparent 30%, #ffdbab35 50%, transparent 70%) 130% 0 / 220% 100% no-repeat;
+    background: linear-gradient(112deg, transparent 30%, var(--card-light) 50%, transparent 70%) 130% 0 / 220% 100% no-repeat;
     opacity: 0;
   }
-  .gallery:not(.dragging) .card.is-active.image-ready[data-cover-motion="restaurant"] .rim::after {
-    animation: restaurant-card-light 1.35s .45s ease-in-out;
+  .gallery:not(.dragging) .card.is-active.image-ready[data-cover-motion] .rim::after {
+    animation: direction-card-light 1.35s .45s ease-in-out;
   }
-  #preview[open][data-cover-motion="restaurant"] .preview-cover::before,
-  #preview[open][data-cover-motion="restaurant"] .preview-cover::after {
+  #preview[open][data-cover-motion]:not([data-cover-motion=""]) .preview-cover::before,
+  #preview[open][data-cover-motion]:not([data-cover-motion=""]) .preview-cover::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
-  #preview[open][data-cover-motion="restaurant"] .preview-cover::before {
-    background: radial-gradient(ellipse at 20% 32%, #ffc37655, transparent 27%),
-                radial-gradient(ellipse at 46% 25%, #ffd09242, transparent 22%);
-    animation: restaurant-ambient-light 5.8s .4s ease-in-out infinite both;
+  #preview[open][data-cover-motion] .preview-cover::before {
+    background: var(--light-primary);
+    animation: var(--light-motion, direction-ambient-light) var(--light-speed) .4s ease-in-out infinite both;
   }
-  #preview[open][data-cover-motion="restaurant"] .preview-cover::after {
-    background: radial-gradient(ellipse at 78% 46%, #b6d6ff45, transparent 21%),
-                radial-gradient(ellipse at 93% 44%, #a2caff38, transparent 19%);
-    animation: restaurant-ambient-light 7.2s 1.3s ease-in-out infinite both;
+  #preview[open][data-cover-motion] .preview-cover::after {
+    background: var(--light-secondary);
+    animation: direction-ambient-light var(--second-speed, 7.2s) 1.3s ease-in-out infinite both;
   }
-  @keyframes restaurant-card-light {
+  @keyframes direction-card-light {
     0% { opacity: 0; background-position: 130% 0; }
     38%, 60% { opacity: .72; }
     100% { opacity: 0; background-position: -30% 0; }
   }
-  @keyframes restaurant-ambient-light {
+  @keyframes direction-ambient-light {
     0%, 100% { opacity: .10; }
     50% { opacity: .65; }
   }
+  @keyframes direction-spark-light {
+    0%, 100% { opacity: .12; }
+    22% { opacity: .74; }
+    35% { opacity: .24; }
+    49% { opacity: .59; }
+    67% { opacity: .16; }
+  }
+  @keyframes direction-sweep-light {
+    0%, 100% { opacity: .12; transform: translateX(-3%); }
+    50% { opacity: .65; transform: translateX(3%); }
+  }
+  @keyframes direction-beam-light {
+    0%, 100% { opacity: .17; }
+    35%, 63% { opacity: .72; }
+  }
+}
+[data-cover-motion="equipment"] {
+  --card-light: #ffad6935;
+  --light-primary: radial-gradient(ellipse at 72% 67%, #ffad6955, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 42% 39%, #77c9ff45, transparent 23%);
+  --light-speed: 3.8s;
+  --second-speed: 6.9s;
+  --light-motion: direction-spark-light;
+}
+[data-cover-motion="property"] {
+  --card-light: #ffd59635;
+  --light-primary: radial-gradient(ellipse at 75% 60%, #ffd59655, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 29% 33%, #a1baff45, transparent 23%);
+  --light-speed: 7.6s;
+  --second-speed: 9.2s;
+  --light-motion: direction-ambient-light;
+}
+[data-cover-motion="engineering"] {
+  --card-light: #8bd9ff35;
+  --light-primary: radial-gradient(ellipse at 62% 39%, #8bd9ff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 33% 63%, #ffd08d45, transparent 23%);
+  --light-speed: 5.4s;
+  --second-speed: 7.7s;
+  --light-motion: direction-sweep-light;
+}
+[data-cover-motion="furniture"] {
+  --card-light: #ffd0a235;
+  --light-primary: radial-gradient(ellipse at 26% 32%, #ffd0a255, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 78% 64%, #ffe0ba45, transparent 23%);
+  --light-speed: 8.2s;
+  --second-speed: 9.8s;
+  --light-motion: direction-ambient-light;
+}
+[data-cover-motion="auto"] {
+  --card-light: #c0e6ff35;
+  --light-primary: radial-gradient(ellipse at 44% 65%, #c0e6ff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 74% 59%, #ff856845, transparent 23%);
+  --light-speed: 5s;
+  --second-speed: 8.1s;
+  --light-motion: direction-beam-light;
+}
+[data-cover-motion="digital"] {
+  --card-light: #5dc8ff35;
+  --light-primary: radial-gradient(ellipse at 57% 54%, #5dc8ff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 72% 36%, #9aa7ff45, transparent 23%);
+  --light-speed: 4.8s;
+  --second-speed: 6.2s;
+  --light-motion: direction-sweep-light;
+}
+[data-cover-motion="restaurant"] {
+  --card-light: #ffc37635;
+  --light-primary: radial-gradient(ellipse at 20% 32%, #ffc37655, transparent 27%), radial-gradient(ellipse at 46% 25%, #ffd09242, transparent 22%);
+  --light-secondary: radial-gradient(ellipse at 78% 46%, #b6d6ff45, transparent 21%), radial-gradient(ellipse at 93% 44%, #a2caff38, transparent 19%);
+  --light-speed: 5.8s;
+  --second-speed: 7.2s;
+  --light-motion: direction-ambient-light;
+}
+[data-cover-motion="services"] {
+  --card-light: #64e0ff35;
+  --light-primary: radial-gradient(ellipse at 55% 61%, #64e0ff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 36% 30%, #bab4ff45, transparent 23%);
+  --light-speed: 5.6s;
+  --second-speed: 8s;
+  --light-motion: direction-beam-light;
+}
+[data-cover-motion="medicine"] {
+  --card-light: #aeeeff35;
+  --light-primary: radial-gradient(ellipse at 65% 45%, #aeeeff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 35% 29%, #e6f5ff45, transparent 23%);
+  --light-speed: 7s;
+  --second-speed: 8.8s;
+  --light-motion: direction-ambient-light;
+}
+[data-cover-motion="exhibitions"] {
+  --card-light: #b3d9ff35;
+  --light-primary: radial-gradient(ellipse at 47% 22%, #b3d9ff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 74% 47%, #ffd9a645, transparent 23%);
+  --light-speed: 5.2s;
+  --second-speed: 7.6s;
+  --light-motion: direction-sweep-light;
+}
+[data-cover-motion="commerce"] {
+  --card-light: #ffd29435;
+  --light-primary: radial-gradient(ellipse at 29% 60%, #ffd29455, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 63% 52%, #88d9ff45, transparent 23%);
+  --light-speed: 6.8s;
+  --second-speed: 8.4s;
+  --light-motion: direction-beam-light;
+}
+[data-cover-motion="landscape"] {
+  --card-light: #ffe0a635;
+  --light-primary: radial-gradient(ellipse at 58% 70%, #ffe0a655, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 26% 41%, #a9dbfa45, transparent 23%);
+  --light-speed: 8.8s;
+  --second-speed: 10.4s;
+  --light-motion: direction-ambient-light;
+}
+[data-cover-motion="custom"] {
+  --card-light: #97d7ff35;
+  --light-primary: radial-gradient(ellipse at 51% 68%, #97d7ff55, transparent 27%);
+  --light-secondary: radial-gradient(ellipse at 75% 38%, #ffd29645, transparent 23%);
+  --light-speed: 6.1s;
+  --second-speed: 9.4s;
+  --light-motion: direction-sweep-light;
 }
 </style></head><body><main class="stage" id="stage" aria-label="Вторая страница студии МЕРИДИАМ — направления"><div class="sky" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="orbit-trace" aria-hidden="true"></div>
 <header class="topline">
@@ -108,7 +225,7 @@ body.transition-prepared .gallery{translate:0 28px}
     </div>
   </article>
 </dialog></main>
-<script src="v18-app.js?rev=restaurant-motion"></script><script>
+<script src="v18-app.js?rev=direction-lighting"></script><script>
 window.addEventListener('message', event => {
  if (event.origin !== location.origin || event.source !== window.parent) return;
  if (event.data?.type === 'meridiam:prepare') document.body.classList.add('transition-prepared');
