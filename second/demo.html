@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Демо студии «Меридиам»</title>
+<link rel="stylesheet" href="../shared/typography.css?rev=mobile-contrast">
+<style>
+html,body{margin:0;height:100%;background:#020914;color:#fff}
+body{display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:#0b1b29}
+header a{color:inherit;font-weight:500}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<header><a href="../#directions">← В галерею</a><span>Демо студии</span></header>
+<main id="demo"></main>
+<script>
+const demos = new Map([
+  ['restaurant', ['Ресторанный тур', 'https://iliabuhov92.github.io/meridiam-restaurant/photo-tour/']],
+  ['auto', ['Автошоурум', 'https://iliabuhov92.github.io/meridiam-auto-showroom/']]
+]);
+const selected = demos.get(new URLSearchParams(location.search).get('show'));
+const content = document.getElementById('demo');
+if (selected) {
+  const [name, url] = selected;
+  document.title = name + ' — демо студии «Меридиам»';
+  const frame = document.createElement('iframe');
+  frame.title = name;
+  frame.src = url;
+  content.append(frame);
+} else {
+  content.textContent = 'Выберите демо в галерее.';
+}
+</script>
+</body>
+</html>
