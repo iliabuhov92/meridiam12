@@ -202,6 +202,67 @@ function renderLabel(element, label) {
   element.replaceChildren(prefix, label.slice(latin[0].length));
 }
 
+// Coordinates follow the original cover art in a 300 × 235 view box.
+const coverScenes = {
+  equipment: ['#ffc37a', (trail, glow) =>
+    glow(256, 135, 32, 12, 'spark') +
+    trail('M230 128l-11 -9 M242 127l-8 -17 M259 126l5 -16 M266 132l15 -11 M275 135l18 -4', 'spark') +
+    glow(268, 145, 33, 6, 'echo')],
+  property: ['#ffc27b', (trail, glow) =>
+    glow(263, 117, 13, 19) + glow(285, 110, 9, 21) +
+    glow(251, 181, 10, 18, 'echo') + glow(280, 184, 14, 19, 'echo')],
+  engineering: ['#8bd9ff', (trail, glow) =>
+    trail('M82 184C75 135 89 109 114 97L179 68Q220 51 222 31Q224 15 241 1') +
+    glow(222, 47, 13, 17, 'echo')],
+  furniture: ['#ffd3a2', (trail, glow) =>
+    trail('M30 207Q59 213 96 191L121 177Q169 182 215 164', 'steady') +
+    glow(103, 180, 73, 14, 'echo')],
+  auto: ['#b6e8ff', (trail, glow) =>
+    glow(177, 126, 27, 7) + glow(261, 121, 12, 5) +
+    trail('M157 123Q171 131 193 127M252 119l15 3', 'steady') +
+    glow(192, 198, 38, 11, 'echo')],
+  digital: ['#59dcff', trail =>
+    trail('M133 122Q148 138 167 132Q190 126 201 96Q216 73 231 81Q252 105 278 94')],
+  restaurant: ['#ffc67c', (trail, glow) =>
+    glow(216, 161, 59, 26) + glow(144, 150, 36, 16) +
+    '<g color="#b6dcff">' + glow(250, 112, 46, 11, 'late') + glow(177, 110, 21, 10, 'late') + '</g>'],
+  services: ['#66e3ff', (trail, glow) =>
+    '<ellipse class="scene-ring" cx="202" cy="174" rx="96" ry="18"/>' +
+    trail('M147 158V109L187 94V158M203 151V73L225 64V153M244 157V59L259 47V152', 'late') +
+    glow(204, 159, 80, 21, 'late')],
+  medicine: ['#b7f5ff', trail =>
+    trail('M187 124C185 94 198 72 224 74C252 75 267 99 266 128C265 149 253 170 239 176')],
+  exhibitions: ['#a5e4ff', (trail, glow) =>
+    trail('M126 63C116 58 126 52 154 53Q172 53 185 57', 'steady') +
+    trail('M91 65C71 57 84 44 125 30C168 15 221 13 254 25Q270 31 260 38', 'echo') +
+    trail('M191 138C188 112 204 83 234 62Q267 43 300 36', 'late') +
+    glow(208, 100, 18, 39, 'late')],
+  commerce: ['#a4eaff', (trail, glow) =>
+    trail('M172 115Q171 83 194 72Q220 66 220 98L212 110') +
+    glow(265, 106, 25, 23, 'late') +
+    '<g class="scene-commerce"><g class="scene-basket" transform="translate(265 108)">' +
+    '<rect x="-23" y="-25" width="46" height="50" rx="5" fill="#163b54" stroke="#a4eaff"/>' +
+    '<path d="M-16 -14h5l5 22h14l5-16h-22m3 10h16M-2 -8l2 16M6 -8L5 8"/>' +
+    '<circle cx="-4" cy="13" r="1.8"/><circle cx="8" cy="13" r="1.8"/></g>' +
+    '<path class="scene-pointer" d="M0 0v14l4-4 4 7 3-2-4-7h6Z"/></g>'],
+  landscape: ['#ffca79', (trail, glow) =>
+    glow(259, 207, 32, 10) + glow(216, 184, 27, 9, 'echo') +
+    glow(160, 160, 25, 8, 'late') + glow(116, 151, 16, 7, 'later') +
+    glow(218, 211, 14, 25, 'echo') + glow(139, 177, 8, 18, 'later')],
+  custom: ['#f7d6a0', trail =>
+    trail('M24 145C51 171 73 166 91 126C116 77 140 65 166 108C183 135 213 199 244 180Q272 168 295 128')]
+};
+
+function renderCoverLight(key) {
+  const scene = coverScenes[key];
+  if (!scene) return '';
+  const [color, draw] = scene;
+  const trail = (path, phase = 'sweep') => `<path class="scene-trail ${phase}" pathLength="100" d="${path}"/>`;
+  const glow = (x, y, rx, ry, phase = 'steady') =>
+    `<ellipse class="scene-glow ${phase}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+  return `<svg class="cover-light" width="0" height="0" style="color:${color}" viewBox="0 0 300 235" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${draw(trail, glow)}</svg>`;
+}
+
 gallery.classList.add("gallery-photo-loading");
 const els = DATA.map((item, index) => {
   const card = document.createElement('button');
@@ -211,7 +272,7 @@ const els = DATA.map((item, index) => {
   card.setAttribute('aria-label', item.label);
   const distanceFromStart = Math.abs(normalize(index - START));
   const imagePriority = distanceFromStart <= 2 ? 'high' : 'low';
-  card.innerHTML = `<picture><source media="(max-width: 699px)" srcset="${item.mobile}"><img class="photo" alt="" draggable="false" decoding="async" fetchpriority="${imagePriority}" src="${item.img}"></picture><div class="depth-shade" aria-hidden="true"></div><div class="rim"></div><div class="content"></div><div class="hover-desc"></div>`;
+  card.innerHTML = `<picture><source media="(max-width: 699px)" srcset="${item.mobile}"><img class="photo" alt="" draggable="false" decoding="async" fetchpriority="${imagePriority}" src="${item.img}"></picture><div class="depth-shade" aria-hidden="true"></div><div class="rim"></div>${renderCoverLight(item.coverMotion)}<div class="content"></div><div class="hover-desc"></div>`;
   const photo = card.querySelector('.photo');
   const showCard = () => card.classList.add('image-ready');
   photo.addEventListener('load', showCard, {once:true});
@@ -517,6 +578,9 @@ function openCard(index) {
   renderLabel(document.getElementById('previewTitle'), DATA[index].label);
   const card = DATA[index];
   preview.dataset.coverMotion = card.coverMotion || '';
+  const cover = preview.querySelector('.preview-cover');
+  cover.querySelector('.cover-light')?.remove();
+  cover.insertAdjacentHTML('beforeend', renderCoverLight(card.coverMotion));
   if (previewContact) {
     detailFields.forEach((field, position) => { field.textContent = card.details[position]; });
     renderLabel(previewContact, card.contactLabel || 'Обсудить похожий проект');
