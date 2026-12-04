@@ -414,20 +414,8 @@ function openCard(index) {
   document.getElementById('close').focus({preventScroll: true});
 }
 function closeCard() { preview.close(); }
-let contactRequested = false;
-document.getElementById('previewContact')?.addEventListener('click', () => {
-  contactRequested = true;
-  closeCard();
-});
 preview.addEventListener('close', () => {
-  if (contactRequested) {
-    contactRequested = false;
-    const contactToggle = document.getElementById('contactToggle');
-    contactToggle.focus({preventScroll:true});
-    if (contactToggle.getAttribute('aria-expanded') === 'false') contactToggle.click();
-  } else if (previousFocus?.isConnected) {
-    previousFocus.focus({preventScroll:true});
-  }
+  if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
 });
 document.getElementById('close').addEventListener('click', closeCard);
 preview.addEventListener('click', event => { if (event.target === preview) closeCard(); });
