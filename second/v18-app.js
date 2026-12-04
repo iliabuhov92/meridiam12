@@ -69,6 +69,7 @@
   },
   {
     "label": "HoReCa",
+    "coverMotion": "restaurant",
     "demo": "demo.html?show=restaurant",
     "img": "v18-desktop-card_07.jpg",
     "mobile": "v18-mobile-card_07.jpg",
@@ -194,6 +195,7 @@ const els = DATA.map((item, index) => {
   const card = document.createElement('button');
   card.className = 'card';
   card.type = 'button';
+  if (item.coverMotion) card.dataset.coverMotion = item.coverMotion;
   card.setAttribute('aria-label', item.label);
   const distanceFromStart = Math.abs(normalize(index - START));
   const imagePriority = distanceFromStart <= 2 ? 'high' : 'low';
@@ -502,6 +504,7 @@ function openCard(index) {
   document.getElementById('previewImage').alt = DATA[index].label;
   renderLabel(document.getElementById('previewTitle'), DATA[index].label);
   const card = DATA[index];
+  preview.dataset.coverMotion = card.coverMotion || '';
   if (previewContact) {
     detailFields.forEach((field, position) => { field.textContent = card.details[position]; });
     renderLabel(previewContact, card.contactLabel || 'Обсудить похожий проект');
