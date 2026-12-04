@@ -6,7 +6,7 @@
 <title>Меридиам — студия интерактивных решений</title>
 <link rel="preload" href="meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css?v=type-glow-2"><script defer src="three.min.js"></script><script defer src="frame.js?v=mobile-earth"></script>
-<style>.hint,.frame-note,.frame-index{display:none!important}.planet{--diameter:min(78vh,68vw);top:55%}.experience{background:#02060b}.nebula{opacity:.28}@media(max-width:760px){.planet{--diameter:min(100vw,49svh);top:67%}}.sun-flare{position:absolute;z-index:2;left:12%;top:17%;width:160px;height:160px;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,#fffef0 0, #fff9da 2%,#ffd69b99 5%,#ffb25d38 14%,#ff941514 32%,transparent 65%)}.sun-flare:before,.sun-flare:after{content:"";position:absolute;inset:48% 0;background:linear-gradient(90deg,transparent,#ffcc8580,#fff9e8,#ffcc8580,transparent);transform:rotate(-42deg);filter:blur(1px)}.sun-flare:after{inset:49% 12%;transform:rotate(66deg)}@media(min-width:761px){.brand,.intro{top:6vh}.intro .fine-line{position:absolute;top:-18px;margin:0}.intro h2{line-height:1.15;padding-top:3px}}.cosmos{background:#010308 url("cosmos-approved.png") center center/cover no-repeat}
+<style>.hint,.frame-note,.frame-index{display:none!important}.planet{--diameter:min(78vh,68vw);top:55%}.experience{background:#02060b}.nebula{opacity:.28}@media(max-width:760px){.planet{--diameter:min(100vw,49svh);top:67%}}.sun-flare{position:absolute;z-index:2;left:12%;top:17%;width:160px;height:160px;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,#fffef0 0, #fff9da 2%,#ffd69b99 5%,#ffb25d38 14%,#ff941514 32%,transparent 65%)}.sun-flare:before,.sun-flare:after{content:"";position:absolute;inset:48% 0;background:linear-gradient(90deg,transparent,#ffcc8580,#fff9e8,#ffcc8580,transparent);transform:rotate(-42deg);filter:blur(1px)}.sun-flare:after{inset:49% 12%;transform:rotate(66deg)}@media(min-width:761px){.brand,.intro{top:6vh}.intro .fine-line{position:absolute;top:-18px;margin:0}.intro h2{line-height:1.15;padding-top:3px}}.cosmos{background:#010308 url("starfield-meridiam-refined.svg") center center/cover no-repeat}
 @media(max-width:760px){.cosmos{background-size:auto 100%;background-position:center}}
 /* Visible, slow ice-blue pulse with crisp letter interiors. */
 @keyframes type-breath{
@@ -78,11 +78,12 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 .intro p{font-weight:400;line-height:1.55;color:#eaf3fa}
 </style><link rel="stylesheet" href="../shared/typography.css?rev=mobile-contrast"><style>
 /* The text paints immediately. The existing 3D scene fades in when ready. */
+#stars{filter:brightness(1.22) drop-shadow(0 0 2px rgba(190,219,255,.25))}
 #experience .scene,
 #experience .cosmos,
 #experience .sun-flare,
 #experience .hint {
-  transition: opacity 1.8s cubic-bezier(.35,0,.25,1) .15s;
+  transition: opacity 2.8s cubic-bezier(.48,.02,.33,1) .15s;
 }
 #experience:not(.ready) :is(.scene, .sun-flare, .hint),
 .fonts-pending #experience :is(.scene, .cosmos, .sun-flare, .hint),
@@ -90,13 +91,25 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 #experience :is(.brand,.intro) { transition:opacity .9s ease,transform .65s ease; }
 .fonts-pending #experience :is(.brand,.intro,.explore-wrap) { opacity:0 !important; visibility:hidden; }
 .typing-intro #experience :is(.planet-trigger,.explore-wrap) { visibility:hidden; }
-.opening-caption { font:inherit; }
-.intro-letter { font-style:normal; animation: intro-type .10s linear both; animation-delay:var(--letter-delay); }
-@keyframes intro-type { from { opacity:0; } to { opacity:1; } }
+ .opening-caption { font:inherit; }
+.intro em,.opening-letter { font-style:normal; }
+.brand-sub .opening-letter { height:auto;background:none;box-shadow:none; }
+.typing-intro .opening-letter {
+  position:relative;
+  animation: opening-keystroke .12s ease-out both;
+  animation-delay:var(--key-delay);
+}
+.typing-intro .opening-letter::after {
+  content:"";position:absolute;right:-2px;top:.1em;width:1px;height:.85em;
+  background:currentColor;opacity:0;
+  animation: opening-caret var(--key-hold) linear var(--key-delay) both;
+}
+@keyframes opening-keystroke { from {opacity:0} to {opacity:1} }
+@keyframes opening-caret { 0%,95% {opacity:.68} 100% {opacity:0} }
 #experience.departing :is(.brand,.intro) { transition:opacity .65s ease,transform .65s ease; }
 #experience:not(.ready) :is(.planet-trigger, .explore-wrap) { visibility: hidden; }
 .loading:has(span) { visibility: hidden; }
-#experience :is(.scene,.sun-flare,.hint){transition-delay:.95s}
+#experience :is(.scene,.sun-flare,.hint){transition:opacity 3.2s cubic-bezier(.48,.02,.33,1) 1.15s}
 #experience.departing .cosmos { transition: transform 4.6s cubic-bezier(.45,0,.3,1); }
 #experience.departing :is(.scene,.sun-flare){transition-delay:0s}
 #experience.departing .hint { transition: opacity .65s ease, transform .65s ease; }
@@ -108,10 +121,10 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
 <main class="experience" id="experience">
 <div class="cosmos" aria-hidden="true"><canvas id="stars"></canvas></div>
 <header class="brand">
-<h1 class="wordmark">Меридиам</h1>
-<p class="brand-sub"><span></span><b class="opening-caption">Студия интерактивных решений</b></p>
+<h1 class="wordmark" data-reveal>Меридиам</h1>
+<p class="brand-sub"><span></span><b class="opening-caption" data-reveal style="--reveal-delay:.75s">Студия интерактивных решений</b></p>
 </header>
-<section class="intro" aria-label="О студии"><h2>Делаем ценность<br>вашего продукта<br><em>очевидной.</em></h2><p>Создаём интерактивные сайты<br class="desktop-break"> и <span class="technical-term">3D</span>-презентации, которые привлекают внимание, раскрывают преимущества и помогают бизнесу продавать.</p></section>
+<section class="intro" aria-label="О студии"><h2><span data-reveal style="--reveal-delay:1.65s">Делаем ценность</span><br><span data-reveal style="--reveal-delay:2.42s">вашего продукта</span><br><em data-reveal style="--reveal-delay:3.19s">очевидной.</em></h2><p><span data-reveal style="--reveal-delay:4.35s">Создаём интерактивные сайты<br class="desktop-break"> и <span class="technical-term">3D</span>-презентации,</span> <span data-reveal style="--reveal-delay:5.25s">которые привлекают внимание, раскрывают преимущества</span> <span data-reveal style="--reveal-delay:6.15s">и помогают бизнесу продавать.</span></p></section>
 <div class="scene" id="scene" aria-hidden="true"></div>
 <div class="planet" id="planet"><div class="sun-flare" aria-hidden="true"></div>
 <button class="planet-trigger" id="planet-trigger" aria-label="Показать кнопку «Исследовать возможности»" aria-expanded="false"></button>
@@ -131,31 +144,44 @@ body,button,.brand-sub,.intro h2,.intro p,.explore span,.hint,.frame-note,.arriv
   function reveal() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) {
-      const letterInterval = 35;
-      let ticks = 0;
-      html.classList.add('typing-intro');
-      const targets = document.querySelectorAll('.wordmark, .opening-caption, .intro h2, .intro p');
-      for (const target of targets) {
-        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      let keyTime = 0;
+      for (const phrase of document.querySelectorAll('[data-reveal]')) {
+        let lastLetter = null;
+        const walker = document.createTreeWalker(phrase, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode()) nodes.push(walker.currentNode);
         for (const node of nodes) {
           const fragment = document.createDocumentFragment();
           for (const char of node.textContent) {
-            if (/\s/.test(char)) { fragment.append(char); continue; }
-            const letter = document.createElement('i');
-            letter.className = 'intro-letter';
-            letter.style.setProperty('--letter-delay', (ticks++ * letterInterval) + 'ms');
+            if (/\s/.test(char)) {
+              fragment.append(char);
+              keyTime += 22;
+              if (lastLetter) lastLetter.style.setProperty('--key-hold', '68ms');
+              continue;
+            }
+            const letter = document.createElement('span');
+            letter.className = 'opening-letter';
+            letter.style.setProperty('--key-delay', keyTime + 'ms');
             letter.textContent = char;
             fragment.append(letter);
+            const hold = /[,.]/.test(char) ? 110 : 46;
+            letter.style.setProperty('--key-hold', hold + 'ms');
+            lastLetter = letter;
+            keyTime += hold;
           }
           node.replaceWith(fragment);
         }
-        ticks += 10;
+        if (lastLetter) {
+          const pause = phrase.matches('.wordmark,.opening-caption') ? 240 : 130;
+          const hold = parseFloat(lastLetter.style.getPropertyValue('--key-hold'));
+          lastLetter.style.setProperty('--key-hold', (hold + pause) + 'ms');
+          keyTime += pause;
+        }
       }
       requestAnimationFrame(() => {
+        html.classList.add('typing-intro');
         html.classList.remove('fonts-pending');
-        setTimeout(() => html.classList.remove('typing-intro'), ticks * letterInterval + 100);
+        setTimeout(() => html.classList.remove('typing-intro'), keyTime + 140);
       });
     } else {
       html.classList.remove('fonts-pending');
