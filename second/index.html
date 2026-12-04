@@ -39,161 +39,111 @@ body.transition-prepared .gallery{translate:0 28px}
 .preview-inner .preview-text section + section { margin-top: 1.65rem; }
 
 .preview-cover { position: relative; overflow: hidden; }
+.preview-inner .preview-cover img { height: auto; aspect-ratio: 300 / 235; }
+.cover-light { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .card[data-cover-motion] .rim::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(112deg, transparent 30%, var(--card-light) 50%, transparent 70%) 130% 0 / 220% 100% no-repeat;
+  .card.is-active.image-ready .cover-light, #preview[open] .cover-light { display: block; }
+  .gallery.dragging .cover-light { display: none; }
+  .card .cover-light { z-index: 2; }
+  .cover-light {
+    --scene-duration: 2.4s;
+    --scene-delay: .45s;
+    --scene-repeat: 1;
+    overflow: hidden;
+  }
+  #preview .cover-light { --scene-duration: 5.5s; --scene-repeat: infinite; }
+  #preview[data-cover-motion="commerce"] .cover-light { --scene-duration: 7s; }
+  .scene-glow {
+    fill: currentColor;
+    filter: blur(6px);
+    mix-blend-mode: screen;
+  }
+  .scene-trail, .scene-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor);
+  }
+  .scene-glow, .scene-trail, .scene-ring {
     opacity: 0;
+    animation: scene-pulse var(--scene-duration) var(--scene-delay) ease-in-out var(--scene-repeat);
   }
-  .gallery:not(.dragging) .card.is-active.image-ready[data-cover-motion] .rim::after {
-    animation: direction-card-light 1.35s .45s ease-in-out;
+  .scene-trail.sweep {
+    stroke-dasharray: 24 110;
+    animation-name: scene-sweep;
+    animation-timing-function: linear;
   }
-  #preview[open][data-cover-motion]:not([data-cover-motion=""]) .preview-cover::before,
-  #preview[open][data-cover-motion]:not([data-cover-motion=""]) .preview-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+  .scene-glow.spark, .scene-trail.spark { animation-name: scene-spark; }
+  .scene-glow.echo, .scene-trail.echo { animation-name: scene-echo; }
+  .scene-glow.late, .scene-trail.late { animation-name: scene-late; }
+  .scene-glow.later { animation-name: scene-later; }
+  .scene-ring {
+    transform-origin: 202px 174px;
+    animation-name: scene-ring;
   }
-  #preview[open][data-cover-motion] .preview-cover::before {
-    background: var(--light-primary);
-    animation: var(--light-motion, direction-ambient-light) var(--light-speed) .4s ease-in-out infinite both;
+  .scene-commerce { display: none; }
+  #preview .scene-commerce { display: block; }
+  .scene-basket {
+    opacity: 0;
+    fill: none;
+    stroke: #d6f4ff;
+    stroke-width: 1.35px;
+    filter: drop-shadow(0 0 5px #8ae7ff);
+    animation: scene-basket var(--scene-duration) var(--scene-delay) var(--scene-repeat);
   }
-  #preview[open][data-cover-motion] .preview-cover::after {
-    background: var(--light-secondary);
-    animation: direction-ambient-light var(--second-speed, 7.2s) 1.3s ease-in-out infinite both;
+  .scene-pointer {
+    opacity: 0;
+    fill: #f3fbff;
+    stroke: #102234;
+    stroke-width: 1px;
+    animation: scene-pointer var(--scene-duration) var(--scene-delay) var(--scene-repeat);
   }
-  @keyframes direction-card-light {
-    0% { opacity: 0; background-position: 130% 0; }
-    38%, 60% { opacity: .72; }
-    100% { opacity: 0; background-position: -30% 0; }
+  @keyframes scene-pulse {
+    0%, 4%, 69%, 100% { opacity: 0; }
+    25%, 48% { opacity: .93; }
   }
-  @keyframes direction-ambient-light {
-    0%, 100% { opacity: .10; }
-    50% { opacity: .65; }
+  @keyframes scene-echo {
+    0%, 18%, 74%, 100% { opacity: 0; }
+    41% { opacity: .81; }
   }
-  @keyframes direction-spark-light {
-    0%, 100% { opacity: .12; }
-    22% { opacity: .74; }
-    35% { opacity: .24; }
-    49% { opacity: .59; }
-    67% { opacity: .16; }
+  @keyframes scene-late {
+    0%, 31%, 87%, 100% { opacity: 0; }
+    58% { opacity: .94; }
   }
-  @keyframes direction-sweep-light {
-    0%, 100% { opacity: .12; transform: translateX(-3%); }
-    50% { opacity: .65; transform: translateX(3%); }
+  @keyframes scene-later {
+    0%, 45%, 96%, 100% { opacity: 0; }
+    71% { opacity: .91; }
   }
-  @keyframes direction-beam-light {
-    0%, 100% { opacity: .17; }
-    35%, 63% { opacity: .72; }
+  @keyframes scene-spark {
+    0%, 15%, 38%, 100% { opacity: 0; }
+    19%, 29% { opacity: 1; }
+    24% { opacity: .28; }
   }
-}
-[data-cover-motion="equipment"] {
-  --card-light: #ffad6935;
-  --light-primary: radial-gradient(ellipse at 72% 67%, #ffad6955, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 42% 39%, #77c9ff45, transparent 23%);
-  --light-speed: 3.8s;
-  --second-speed: 6.9s;
-  --light-motion: direction-spark-light;
-}
-[data-cover-motion="property"] {
-  --card-light: #ffd59635;
-  --light-primary: radial-gradient(ellipse at 75% 60%, #ffd59655, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 29% 33%, #a1baff45, transparent 23%);
-  --light-speed: 7.6s;
-  --second-speed: 9.2s;
-  --light-motion: direction-ambient-light;
-}
-[data-cover-motion="engineering"] {
-  --card-light: #8bd9ff35;
-  --light-primary: radial-gradient(ellipse at 62% 39%, #8bd9ff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 33% 63%, #ffd08d45, transparent 23%);
-  --light-speed: 5.4s;
-  --second-speed: 7.7s;
-  --light-motion: direction-sweep-light;
-}
-[data-cover-motion="furniture"] {
-  --card-light: #ffd0a235;
-  --light-primary: radial-gradient(ellipse at 26% 32%, #ffd0a255, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 78% 64%, #ffe0ba45, transparent 23%);
-  --light-speed: 8.2s;
-  --second-speed: 9.8s;
-  --light-motion: direction-ambient-light;
-}
-[data-cover-motion="auto"] {
-  --card-light: #c0e6ff35;
-  --light-primary: radial-gradient(ellipse at 44% 65%, #c0e6ff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 74% 59%, #ff856845, transparent 23%);
-  --light-speed: 5s;
-  --second-speed: 8.1s;
-  --light-motion: direction-beam-light;
-}
-[data-cover-motion="digital"] {
-  --card-light: #5dc8ff35;
-  --light-primary: radial-gradient(ellipse at 57% 54%, #5dc8ff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 72% 36%, #9aa7ff45, transparent 23%);
-  --light-speed: 4.8s;
-  --second-speed: 6.2s;
-  --light-motion: direction-sweep-light;
-}
-[data-cover-motion="restaurant"] {
-  --card-light: #ffc37635;
-  --light-primary: radial-gradient(ellipse at 20% 32%, #ffc37655, transparent 27%), radial-gradient(ellipse at 46% 25%, #ffd09242, transparent 22%);
-  --light-secondary: radial-gradient(ellipse at 78% 46%, #b6d6ff45, transparent 21%), radial-gradient(ellipse at 93% 44%, #a2caff38, transparent 19%);
-  --light-speed: 5.8s;
-  --second-speed: 7.2s;
-  --light-motion: direction-ambient-light;
-}
-[data-cover-motion="services"] {
-  --card-light: #64e0ff35;
-  --light-primary: radial-gradient(ellipse at 55% 61%, #64e0ff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 36% 30%, #bab4ff45, transparent 23%);
-  --light-speed: 5.6s;
-  --second-speed: 8s;
-  --light-motion: direction-beam-light;
-}
-[data-cover-motion="medicine"] {
-  --card-light: #aeeeff35;
-  --light-primary: radial-gradient(ellipse at 65% 45%, #aeeeff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 35% 29%, #e6f5ff45, transparent 23%);
-  --light-speed: 7s;
-  --second-speed: 8.8s;
-  --light-motion: direction-ambient-light;
-}
-[data-cover-motion="exhibitions"] {
-  --card-light: #b3d9ff35;
-  --light-primary: radial-gradient(ellipse at 47% 22%, #b3d9ff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 74% 47%, #ffd9a645, transparent 23%);
-  --light-speed: 5.2s;
-  --second-speed: 7.6s;
-  --light-motion: direction-sweep-light;
-}
-[data-cover-motion="commerce"] {
-  --card-light: #ffd29435;
-  --light-primary: radial-gradient(ellipse at 29% 60%, #ffd29455, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 63% 52%, #88d9ff45, transparent 23%);
-  --light-speed: 6.8s;
-  --second-speed: 8.4s;
-  --light-motion: direction-beam-light;
-}
-[data-cover-motion="landscape"] {
-  --card-light: #ffe0a635;
-  --light-primary: radial-gradient(ellipse at 58% 70%, #ffe0a655, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 26% 41%, #a9dbfa45, transparent 23%);
-  --light-speed: 8.8s;
-  --second-speed: 10.4s;
-  --light-motion: direction-ambient-light;
-}
-[data-cover-motion="custom"] {
-  --card-light: #97d7ff35;
-  --light-primary: radial-gradient(ellipse at 51% 68%, #97d7ff55, transparent 27%);
-  --light-secondary: radial-gradient(ellipse at 75% 38%, #ffd29645, transparent 23%);
-  --light-speed: 6.1s;
-  --second-speed: 9.4s;
-  --light-motion: direction-sweep-light;
+  @keyframes scene-sweep {
+    0%, 5% { opacity: 0; stroke-dashoffset: 25; }
+    13% { opacity: 1; }
+    53% { opacity: 1; stroke-dashoffset: -100; }
+    62%, 100% { opacity: 0; stroke-dashoffset: -105; }
+  }
+  @keyframes scene-ring {
+    0%, 8% { opacity: 0; transform: scale(.2); }
+    24% { opacity: .95; }
+    56%, 100% { opacity: 0; transform: scale(1); }
+  }
+  @keyframes scene-pointer {
+    0%, 28% { opacity: 0; transform: translate(218px, 163px); }
+    37% { opacity: 1; }
+    53% { opacity: 1; transform: translate(270px, 111px); }
+    56% { opacity: 1; transform: translate(270px, 111px) scale(.85); }
+    61% { opacity: 1; transform: translate(270px, 111px); }
+    75%, 100% { opacity: 0; transform: translate(282px, 130px); }
+  }
+  @keyframes scene-basket {
+    0%, 51%, 80%, 100% { opacity: 0; transform: translate(265px, 108px) scale(1); }
+    59%, 69% { opacity: 1; transform: translate(265px, 108px) scale(1.24); }
+  }
 }
 </style></head><body><main class="stage" id="stage" aria-label="Вторая страница студии МЕРИДИАМ — направления"><div class="sky" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="orbit-trace" aria-hidden="true"></div>
 <header class="topline">
@@ -225,7 +175,7 @@ body.transition-prepared .gallery{translate:0 28px}
     </div>
   </article>
 </dialog></main>
-<script src="v18-app.js?rev=direction-lighting"></script><script>
+<script src="v18-app.js?rev=scene-lighting"></script><script>
 window.addEventListener('message', event => {
  if (event.origin !== location.origin || event.source !== window.parent) return;
  if (event.data?.type === 'meridiam:prepare') document.body.classList.add('transition-prepared');
