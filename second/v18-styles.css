@@ -300,3 +300,15 @@ html,body,button,a,input,textarea,select{font-family:Arial,Helvetica,sans-serif}
   .directions-title{text-shadow:0 1px 10px #02060d,0 2px 5px #02060d}
 }
 @media(prefers-reduced-motion:reduce){.card.image-ready .photo{animation:none}}
+
+.preview-inner{width:min(640px,100%)}
+.preview-text section + section{margin-top:1.1rem}
+.preview-text h3{font-family:var(--brand-font,inherit);font-size:1rem;line-height:1.35;font-weight:600;margin:0 0 .35rem;color:#e0f3ff}
+.preview-text p{overflow-wrap:anywhere}
+.preview-action{display:block;width:fit-content;max-width:100%;border:1px solid #b7e8ff88;border-radius:14px;background:#183246;color:#f4fbff;padding:.75rem 1rem;font:inherit;line-height:1.3;text-align:left;text-decoration:none;cursor:pointer}
+.preview-action[hidden]{display:none}
+.preview-action:focus-visible,.close:focus-visible{outline:2px solid #c4efff;outline-offset:3px}
+.preview-action span{display:block;font-size:.8em;opacity:.85;margin-top:.25rem}
+.preview-demo{margin:14px 25px 0}
+.preview-text .preview-action{margin-top:1.25rem}
+@media(max-width:600px){.preview-demo{margin-inline:20px}.preview-text p{font-size:16px}}
