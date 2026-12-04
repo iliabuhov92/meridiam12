@@ -465,8 +465,38 @@ const previewContact = document.getElementById('previewContact');
 const previewDemo = document.getElementById('previewDemo');
 const contactToggle = document.getElementById('contactToggle');
 let openingContacts = false;
+let previewAnimations = [];
+
+function animatePreview(source) {
+  const panel = preview.querySelector('.preview-inner');
+  const cover = document.getElementById('previewImage').getBoundingClientRect();
+  const panelBounds = panel.getBoundingClientRect();
+  const scale = Math.min(1, source.width / cover.width, source.height / cover.height);
+  const x = source.left + source.width / 2 - panelBounds.left - cover.width * scale / 2;
+  const y = source.top + source.height / 2 - panelBounds.top - cover.height * scale / 2;
+  const collapsed = panelBounds.height - cover.height;
+  const duration = 420;
+
+  previewAnimations = [
+    preview.animate(
+      [{backgroundColor: 'transparent', backdropFilter: 'blur(0px)'}, {}],
+      {duration: 300, easing: 'ease-out'}
+    ),
+    panel.animate([
+      {transformOrigin: 'top left', transform: `translate(${x}px, ${y}px) scale(${scale})`,
+        clipPath: `inset(0 0 ${collapsed}px round 22px)`},
+      {transformOrigin: 'top left', transform: 'translate(0, 0) scale(1)', clipPath: 'inset(0 round 22px)'}
+    ], {duration, easing: 'cubic-bezier(.2,.75,.22,1)'}),
+    ...[panel.querySelector('.preview-text'), previewDemo, document.getElementById('close')]
+      .filter(element => element && !element.hidden)
+      .map(element => element.animate([{opacity: 0}, {opacity: 1}],
+        {duration: 220, delay: 120, fill: 'backwards', easing: 'ease-out'}))
+  ];
+}
 
 function openCard(index) {
+  if (preview.open) return;
+  const source = els[index].getBoundingClientRect();
   previousFocus = document.activeElement;
   document.getElementById('previewImage').src = DATA[index].img;
   document.getElementById('previewImage').alt = DATA[index].label;
@@ -483,10 +513,13 @@ function openCard(index) {
   }
   preview.showModal();
   preview.scrollTop = 0;
+  if (!reducedMotion.matches) animatePreview(source);
   document.getElementById('close').focus({preventScroll: true});
 }
 function closeCard() { preview.close(); }
 preview.addEventListener('close', () => {
+  previewAnimations.forEach(animation => animation.cancel());
+  previewAnimations = [];
   if (openingContacts) {
     openingContacts = false;
     contactToggle.focus({preventScroll: true});
