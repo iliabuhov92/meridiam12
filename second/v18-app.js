@@ -46,7 +46,7 @@
   },
   {
     "label": "Техника и авто",
-    "demo": "https://iliabuhov92.github.io/meridiam-auto-showroom/",
+    "demo": "demo.html?show=auto",
     "img": "v18-desktop-card_05.jpg",
     "mobile": "v18-mobile-card_05.jpg",
     "hover": "Дайте сравнить модели и доработки.",
@@ -69,7 +69,7 @@
   },
   {
     "label": "HoReCa",
-    "demo": "https://iliabuhov92.github.io/meridiam-restaurant/photo-tour/",
+    "demo": "demo.html?show=restaurant",
     "img": "v18-desktop-card_07.jpg",
     "mobile": "v18-mobile-card_07.jpg",
     "hover": "Передайте атмосферу до визита.",
