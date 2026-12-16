@@ -64,28 +64,59 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobileScene ? 1.5 : 2));r
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.z=3.8;
 const group=new THREE.Group();scene.add(group);
 const geometry=new THREE.SphereGeometry(1, mobileScene ? 80 : 128, mobileScene ? 56 : 96),loader=new THREE.TextureLoader();
-const manager=new THREE.LoadingManager();manager.onLoad=()=>{root.classList.add('ready');if(loadFailed){const l=document.getElementById('loading');l.textContent='Не удалось загрузить поверхность Земли. Обнови страницу.';l.style.opacity='1';}};
+const manager=new THREE.LoadingManager();
+let earthTexturesReady=false,earthRevealScheduled=false;
+function beginEarthIntroduction(){
+ if(!earthTexturesReady||earthRevealScheduled||!root.dataset.introStarted)return;
+ earthRevealScheduled=true;
+ const textStart=Number(root.dataset.introStarted);
+ const textDuration=Number(root.dataset.introDuration);
+ const delay=reduced?0:Math.max(0,textStart+700-performance.now());
+ setTimeout(()=>{
+  // Share the typing timeline, but never jump to full brightness on a slow load.
+  const duration=reduced?0:Math.max(7000,textStart+textDuration+200-performance.now());
+  root.style.setProperty('--earth-reveal-duration',duration+'ms');
+  root.classList.add('earth-revealing');
+  setTimeout(()=>{
+   root.classList.add('earth-introduced');
+   window.parent.postMessage({type:'meridiam:intro-complete'},location.origin);
+  },duration);
+ },delay);
+}
+document.addEventListener('meridiam:intro-start',beginEarthIntroduction,{once:true});
+manager.onLoad=()=>{
+ if(loadFailed){const l=document.getElementById('loading');l.textContent='Не удалось загрузить поверхность Земли. Обнови страницу.';l.style.visibility='visible';return;}
+ // Paint a complete first frame before lifting the darkness.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  root.classList.add('ready');
+  earthTexturesReady=true;
+  beginEarthIntroduction();
+  window.parent.postMessage({type:'meridiam:earth-ready'},location.origin);
+ }));
+};
 const texLoader=new THREE.TextureLoader(manager);
 function texture(url){return texLoader.load(url,undefined,undefined,()=>{loadFailed=true;});}
-const day=texture('earth-day.jpg'),night=texture('earth-night.png'),clouds=texture('earth-clouds.jpg');
-// The existing night texture supplies city lights on the smaller mobile canvas.
-const nightDetail = mobileScene ? night : texture('earth-night-8k.jpg');
-const textureAnisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+const day=texture(mobileScene?'earth-day-mobile.jpg':'earth-day-desktop.jpg');
+const night=texture(mobileScene?'earth-night-mobile.jpg':'earth-night.png');
+const clouds=texture(mobileScene?'earth-clouds-mobile.jpg':'earth-clouds-desktop.jpg');
+const nightDetail=night;
+const textureAnisotropy = Math.min(mobileScene ? 2 : 4, renderer.capabilities.getMaxAnisotropy());
 [day, night, nightDetail, clouds].forEach(map => {
  map.anisotropy = textureAnisotropy;
 });
 nightDetail.wrapS = THREE.RepeatWrapping;
 const cloudShadowOffset={value:0},auroraCloudOffset={value:0};
 const cinematicGrade = { value: 0 };
-const earthMat=new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudOffset:cloudShadowOffset,dayMap:{value:day},nightMap:{value:night},nightDetailMap:{value:nightDetail},cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.48).normalize()}},vertexShader:`varying vec2 vUv; varying vec3 vNormal; varying vec3 vPosition;void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.0);vPosition=p.xyz;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float cinematic;uniform float cloudOffset;uniform sampler2D dayMap;uniform sampler2D nightMap;uniform sampler2D nightDetailMap;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;
+const earthMat=new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudOffset:cloudShadowOffset,dayMap:{value:day},nightMap:{value:night},nightDetailMap:{value:nightDetail},detailPixel:{value:new THREE.Vector2(1/(mobileScene?1024:2048),1/(mobileScene?512:1024))},cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.48).normalize()}},vertexShader:`varying vec2 vUv; varying vec3 vNormal; varying vec3 vPosition;void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.0);vPosition=p.xyz;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float cinematic;uniform float cloudOffset;uniform sampler2D dayMap;uniform sampler2D nightMap;uniform sampler2D nightDetailMap;uniform vec2 detailPixel;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;
 void main(){vec3 n=normalize(vNormal),eye=normalize(-vPosition);float mu=dot(n,lightDirection);float sun=smoothstep(-.06,.22,mu);vec3 d=texture2D(dayMap,vUv).rgb;vec3 city=texture2D(nightMap,vUv).rgb;float c=texture2D(cloudMap,vec2(fract(vUv.x+cloudOffset+.002),vUv.y-.002)).r;
 vec3 base=d*(vec3(.025,.045,.075)+sun*vec3(.85,.84,.78));base*=1.-.26*c*sun;
 float lights=max(0.,(city.r+city.g)*.5-city.b*.65-.035);base+=vec3(1.,.66,.30)*pow(lights,.9)*3.2*(1.-sun)*(.95-.5*c);
 // Keep the silhouette dark without an added blue rim.
 base*=mix(.48,1.,smoothstep(0.,.18,max(dot(n,eye),0.)));
+if(cinematic < .001){gl_FragColor=vec4(base,1.);return;}
 // Use actual higher-resolution radiance for close-ups, with a small local
 // contrast correction. The halo spans only one texture pixel.
-vec2 detailPixel = vec2(1. / 8192., 1. / 4096.);
+
 float detailCentre = texture2D(nightDetailMap, vUv).r;
 float detailMean = (
  texture2D(nightDetailMap, vUv + vec2(detailPixel.x, 0.)).r +
@@ -116,13 +147,13 @@ cinema = cinema / (vec3(1.) + max(cinema - .82, vec3(0.)) * .24);
 gl_FragColor=vec4(mix(base, cinema, cinematic),1.);}
 `});
 const earth=new THREE.Mesh(geometry,earthMat);earth.rotation.y=4.38;earth.rotation.x=.16;earth.rotation.z=-.08;group.add(earth);
-const cloudLayer=new THREE.Mesh(new THREE.SphereGeometry(1.006,128,96),new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.48).normalize()}},transparent:true,depthWrite:false,vertexShader:earthMat.vertexShader,fragmentShader:`uniform float cinematic;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;void main(){float c=texture2D(cloudMap,vUv).r;float sun=smoothstep(-.12,.35,dot(normalize(vNormal),lightDirection));vec3 col=mix(vec3(.17,.25,.35),vec3(.92,.96,1.),sun);float limb=smoothstep(0.,.2,max(dot(normalize(vNormal),normalize(-vPosition)),0.));col*=mix(.4,1.,limb);
+const cloudLayer=new THREE.Mesh(new THREE.SphereGeometry(1.006,mobileScene?48:80,mobileScene?32:56),new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.48).normalize()}},transparent:true,depthWrite:false,vertexShader:earthMat.vertexShader,fragmentShader:`uniform float cinematic;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;void main(){float c=texture2D(cloudMap,vUv).r;float sun=smoothstep(-.12,.35,dot(normalize(vNormal),lightDirection));vec3 col=mix(vec3(.17,.25,.35),vec3(.92,.96,1.),sun);float limb=smoothstep(0.,.2,max(dot(normalize(vNormal),normalize(-vPosition)),0.));col*=mix(.4,1.,limb);
 vec3 litCloud = col * mix(vec3(.60, .74, .92), vec3(1.07, 1.015, .92), sun);
 float forwardScatter = pow(max(0., dot(normalize(-vPosition), -lightDirection)), 8.);
 litCloud += vec3(1., .82, .61) * forwardScatter * sun * .09;
 col = mix(col, litCloud, cinematic);
 gl_FragColor=vec4(col,smoothstep(.12,.85,c)*.88*smoothstep(0.,.12,max(dot(normalize(vNormal),normalize(-vPosition)),0.)));}`}));cloudLayer.rotation.copy(earth.rotation);group.add(cloudLayer);
-const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.002,128,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,vertexShader:`varying vec3 vNormal;varying vec3 vEye;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vEye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec3 vNormal;varying vec3 vEye;void main(){vec3 n=normalize(vNormal);float rim=pow(max(0.,1.-abs(dot(n,normalize(vEye)))),8.);float sun=smoothstep(-.45,.5,dot(n,normalize(vec3(-.75,.62,-.48))));gl_FragColor=vec4(.12,.13,.14,rim*.018*sun);}`}));group.add(atmosphere);
+const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.002,mobileScene?40:64,mobileScene?28:48),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,vertexShader:`varying vec3 vNormal;varying vec3 vEye;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vEye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec3 vNormal;varying vec3 vEye;void main(){vec3 n=normalize(vNormal);float rim=pow(max(0.,1.-abs(dot(n,normalize(vEye)))),8.);float sun=smoothstep(-.45,.5,dot(n,normalize(vec3(-.75,.62,-.48))));gl_FragColor=vec4(.12,.13,.14,rim*.018*sun);}`}));group.add(atmosphere);
 // Fixed light bloom at the upper left limb, independent of rotating geography.
 const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;const gc=glowCanvas.getContext('2d'),gradient=gc.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(255,255,240,1)');gradient.addColorStop(.06,'rgba(255,215,150,0.95)');gradient.addColorStop(.23,'rgba(255,166,70,0.2)');gradient.addColorStop(1,'rgba(255,120,40,0)');gc.fillStyle=gradient;gc.fillRect(0,0,128,128);const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.set(-.73,.63,.45);glow.scale.set(.65,.65,1);glow.visible=false;group.add(glow);
 // Aurora sheets are projected onto spherical shells, not placed over the viewport.
@@ -146,30 +177,54 @@ void main(){
  vec3 col=mix(vec3(.32,.37,.53),vec3(.46,.66,.79),smoothstep(.15,.8,flow));
  gl_FragColor=vec4(col,a);
 }`;
+// Cache path samples once; keep the original tessellation and all three layers.
+const N=900,K=36,pathSamples=[];
+for(let i=0;i<=N;i++){
+ const t=i/N,at=t*pathLength,p=mPath.getPointAtLength(at);
+ const a=mPath.getPointAtLength(Math.max(0,at-1)),b=mPath.getPointAtLength(Math.min(pathLength,at+1));
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+ const cornerDistance=Math.min(Math.hypot(p.x-235.556,p.y-133.333),Math.hypot(p.x-509.333,p.y-456),Math.hypot(p.x-782.222,p.y-133.333));
+ pathSamples.push({x:p.x,y:p.y,dx,dy,len,taper:Math.min(1,cornerDistance/110)});
+}
+const origin=new THREE.Vector3(0,0,3.8),dir=new THREE.Vector3(),pos=new THREE.Vector3(),local=new THREE.Vector3();
+const projectionRay=new THREE.Ray(),projectionShell=new THREE.Sphere(new THREE.Vector3(),1);
 for(let layer=0;layer<3;layer++){
- const positions=[],uvs=[],cloudUvs=[],indices=[];const N=900,K=36;const radius=1.013+layer*.009;
+ const positions=new Float32Array((N+1)*(K+1)*3),uvs=new Float32Array((N+1)*(K+1)*2),cloudUvs=new Float32Array((N+1)*(K+1)*2),indices=new Uint16Array(N*K*6);
+ const radius=1.013+layer*.009;projectionShell.radius=radius;
+ let positionIndex=0,uvIndex=0,indexIndex=0;
  for(let i=0;i<=N;i++){
-  const t=i/N,at=t*pathLength,p=mPath.getPointAtLength(at),a=mPath.getPointAtLength(Math.max(0,at-1)),b=mPath.getPointAtLength(Math.min(pathLength,at+1));
-  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
-  const cornerDistance=Math.min(Math.hypot(p.x-235.556,p.y-133.333),Math.hypot(p.x-509.333,p.y-456),Math.hypot(p.x-782.222,p.y-133.333));
-  const taper=Math.min(1,cornerDistance/110);
+  const t=i/N,p=pathSamples[i],{dx,dy,len,taper}=p;
   const width=(9+53*taper)*(1+.12*Math.sin(t*51+layer)+.07*Math.sin(t*113));
   for(let j=0;j<=K;j++){
    const v=j/K,offset=(v-.5)*width*2+layer*5;
    const x=((p.x-dy/len*offset)/1000-.5)*2/.965,y=(.5-(p.y+dx/len*offset)/1000)*2/.965;
-   const origin=new THREE.Vector3(0,0,3.8),dir=new THREE.Vector3(x,y,-3.8).normalize();
-   const point=new THREE.Ray(origin,dir).intersectSphere(new THREE.Sphere(new THREE.Vector3(),radius),new THREE.Vector3());
-   const pos=point||new THREE.Vector3(x,y,0).normalize().multiplyScalar(radius);
-   positions.push(pos.x,pos.y,pos.z);uvs.push(t,v);
-   const local=pos.clone().normalize().applyQuaternion(invEarth);let phi=Math.atan2(local.z,-local.x);if(phi<0)phi+=Math.PI*2;
-   cloudUvs.push(phi/(2*Math.PI),1-Math.acos(Math.max(-1,Math.min(1,local.y)))/Math.PI);
-   if(i<N&&j<K){const n=i*(K+1)+j;indices.push(n,n+K+1,n+1,n+1,n+K+1,n+K+2);}
+   dir.set(x,y,-3.8).normalize();projectionRay.set(origin,dir);
+   if(!projectionRay.intersectSphere(projectionShell,pos))pos.set(x,y,0).normalize().multiplyScalar(radius);
+   positions[positionIndex++]=pos.x;positions[positionIndex++]=pos.y;positions[positionIndex++]=pos.z;
+   uvs[uvIndex]=t;uvs[uvIndex+1]=v;
+   local.copy(pos).normalize().applyQuaternion(invEarth);let phi=Math.atan2(local.z,-local.x);if(phi<0)phi+=Math.PI*2;
+   cloudUvs[uvIndex++]=phi/(2*Math.PI);cloudUvs[uvIndex++]=1-Math.acos(Math.max(-1,Math.min(1,local.y)))/Math.PI;
+   if(i<N&&j<K){const n=i*(K+1)+j;indices[indexIndex++]=n;indices[indexIndex++]=n+K+1;indices[indexIndex++]=n+1;indices[indexIndex++]=n+1;indices[indexIndex++]=n+K+1;indices[indexIndex++]=n+K+2;}
   }
  }
- const meshGeo=new THREE.BufferGeometry();meshGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));meshGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));meshGeo.setAttribute('uv2',new THREE.Float32BufferAttribute(cloudUvs,2));meshGeo.setIndex(indices);
+ const meshGeo=new THREE.BufferGeometry();meshGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));meshGeo.setAttribute('uv',new THREE.BufferAttribute(uvs,2));meshGeo.setAttribute('uv2',new THREE.BufferAttribute(cloudUvs,2));meshGeo.setIndex(new THREE.BufferAttribute(indices,1));
  const mat=new THREE.ShaderMaterial({uniforms:{cloudOffset:auroraCloudOffset,cloudMap:{value:clouds},strength:{value:layer===0?1.65:1.15}},vertexShader:auroraVertex,fragmentShader:auroraFragment,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
  const sheet=new THREE.Mesh(meshGeo,mat);sheet.renderOrder=5+layer;group.add(sheet);
 }
+// Optional close-up detail never holds up the first frame or mobile visitors.
+let detailRequested=false;
+function requestDetail(){
+ if(mobileScene||detailRequested||!root.classList.contains('ready'))return;
+ detailRequested=true;
+ new THREE.TextureLoader().load('earth-night-detail.jpg',map=>{
+  map.wrapS=THREE.RepeatWrapping;map.anisotropy=textureAnisotropy;
+  earthMat.uniforms.nightDetailMap.value=map;
+  earthMat.uniforms.detailPixel.value.set(1/4096,1/2048);
+ },undefined,()=>{});
+}
+planet.addEventListener('pointerenter',requestDetail);
+trigger.addEventListener('focus',requestDetail);
+explore.addEventListener('click',requestDetail);
 document.querySelector('.monogram').style.visibility='hidden';
 // The smoked glass CTA replaces the former storm effect.
 
