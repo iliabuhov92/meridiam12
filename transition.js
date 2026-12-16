@@ -19,6 +19,12 @@ let stage = 'first';
 let revealTimer;
 let finishTimer;
 let cardsTimer;
+let galleryRequested = false;
+function loadGallery() {
+  if (galleryRequested) return;
+  galleryRequested = true;
+  second.src = second.dataset.src;
+}
 
 function tellFirst(type) {
   first.contentWindow.postMessage({ type, variant }, location.origin);
@@ -55,6 +61,7 @@ function showGallery() {
 }
 
 function showFirst() {
+  second.contentWindow.postMessage({ type: 'meridiam:leave' }, location.origin);
   clearTimeout(revealTimer);
   clearTimeout(finishTimer);
   clearTimeout(cardsTimer);
@@ -69,18 +76,26 @@ function showFirst() {
 }
 
 second.addEventListener('load', () => {
+  if (!galleryRequested) return;
+  if (!second.contentDocument?.querySelector('#gallery')) return;
   secondReady = true;
   if (stage === 'waiting' || location.hash === '#directions') showGallery();
 });
 
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== first.contentWindow) return;
+  if (event.data?.type === 'meridiam:intro-complete') {
+    if ('requestIdleCallback' in window) requestIdleCallback(loadGallery,{timeout:1500});
+    else setTimeout(loadGallery,300);
+    return;
+  }
   if (event.data?.type === 'meridiam:sun-position' && stage === 'transition') {
     document.body.style.setProperty('--sun-x', event.data.x * 100 + '%');
     document.body.style.setProperty('--sun-y', event.data.y * 100 + '%');
     return;
   }
   if (event.data?.type !== 'meridiam:explore' || stage !== 'first') return;
+  loadGallery();
   if (secondReady) {
     showGallery();
   } else {
@@ -88,6 +103,8 @@ window.addEventListener('message', event => {
     status.hidden = false;
   }
 });
+
+if (location.hash === '#directions') loadGallery();
 
 window.addEventListener('popstate', () => {
   if (location.hash === '#directions') {
