@@ -44,7 +44,7 @@ dialog.preview:not([open]){display:none}dialog.preview[open]{display:flex;align-
 
 @font-face {
   font-family: Meridiam;
-  src: url("v18-meridiam-light.ttf") format("truetype");
+  src: url("../first/meridiam-light.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -52,7 +52,7 @@ dialog.preview:not([open]){display:none}dialog.preview[open]{display:flex;align-
 
 @font-face {
   font-family: Meridiam;
-  src: url("v18-meridiam-regular.ttf") format("truetype");
+  src: url("../first/meridiam-regular.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -287,12 +287,12 @@ html,body,button,a,input,textarea,select{font-family:Arial,Helvetica,sans-serif}
 /* Keep the horizon visible under the same dark starfield as the home page. */
 .sky {filter:saturate(.72) brightness(.9)}
 .stars{
-  background:url("../first/starfield-meridiam-refined.svg") center/cover no-repeat;
+  background:url("../first/starfield.webp") center/cover no-repeat;
   opacity:.65;animation:none;
   mask-image:linear-gradient(to bottom,#000 0%,transparent 19%,transparent 27%,#000 49%,#000 100%);
 }
 .gallery.gallery-photo-loading .card:not(.image-ready){visibility:hidden}
-.card.image-ready .photo{animation:gallery-photo-in .34s ease-out both}
+.card.image-ready .photo{animation:none}
 @keyframes gallery-photo-in{from{opacity:0}to{opacity:1}}
 @media(max-width:699px){
   .card:not(.is-active) .content,.card:not(.is-active) .hover-desc{visibility:hidden}

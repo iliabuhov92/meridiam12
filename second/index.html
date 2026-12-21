@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#020914">
 <title>МЕРИДИАМ — интерактивная галерея V18</title>
-<link rel="preload" href="v18-meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="v18-meridiam-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="v18-styles.css?rev=liquid-glass-1"><style>
+<link rel="preload" href="../first/meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../first/meridiam-regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="v18-styles.css?rev=fast-orbit-1"><style>
 body.transition-prepared .gallery,body.transition-prepared .nav,
 body.transition-prepared .communication,body.transition-prepared .mobile-note,
 body.transition-prepared .hint,body.transition-prepared .directions-title{opacity:0}
-body.transition-prepared .gallery{translate:0 28px}
-.gallery{transition:opacity 1.3s ease,translate 1.8s cubic-bezier(.2,.7,.2,1)}
-.nav,.communication,.mobile-note,.hint,.directions-title{transition:opacity 1.4s ease}
+body.transition-prepared .gallery{translate:none}
+.gallery{transition:opacity .65s ease;translate:none}
+.nav,.communication,.mobile-note,.hint,.directions-title{transition:opacity .65s ease}
 @media(prefers-reduced-motion:reduce){
  .gallery,.nav,.communication,.mobile-note,.hint,.directions-title{transition:none}
  body.transition-prepared .gallery{translate:none}
@@ -59,7 +59,7 @@ body.transition-prepared .gallery{translate:0 28px}
 <dialog class="preview" id="preview" aria-labelledby="previewTitle">
   <button type="button" class="close" id="close" aria-label="Закрыть">×</button>
   <article class="preview-inner">
-    <div class="preview-cover"><img alt="" id="previewImage"></div>
+    <div class="preview-cover"><picture><source id="previewAvif" type="image/avif"><source id="previewWebp" type="image/webp"><img alt="" id="previewImage"></picture></div>
     <a class="preview-action preview-demo" id="previewDemo" target="_top" hidden>Посмотреть демо<span>Демо студии</span></a>
     <div class="preview-text">
       <h2 id="previewTitle"></h2>
@@ -70,7 +70,7 @@ body.transition-prepared .gallery{translate:0 28px}
     </div>
   </article>
 </dialog></main>
-<script src="v18-app.js?rev=liquid-glass-1"></script><script>
+<script src="v18-app.js?rev=fast-orbit-1"></script><script>
 document.body.classList.toggle('gallery-visible', window.parent === window);
 document.body.classList.toggle('page-hidden', document.hidden);
 window.addEventListener('message', event => {

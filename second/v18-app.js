@@ -190,15 +190,21 @@ function renderLabel(element, label) {
 }
 
 gallery.classList.add("gallery-photo-loading");
+function cardFormat(path, extension) {
+  return path.replace(/\.jpg$/, '.' + extension);
+}
+
 function loadCardPhoto(card) {
   const photo=card.querySelector('.photo');
   if(!photo.dataset.src)return;
-  const source=card.querySelector('source');
-  source.srcset=source.dataset.srcset;
+  card.querySelectorAll('source').forEach(source => {
+    source.srcset=source.dataset.srcset;
+  });
   photo.src=photo.dataset.src;
   delete photo.dataset.src;
 }
 
+const cardImagesReady = [];
 const els = DATA.map((item, index) => {
   const card = document.createElement('button');
   card.className = 'card';
@@ -206,12 +212,27 @@ const els = DATA.map((item, index) => {
   card.setAttribute('aria-label', item.label);
   const distanceFromStart = Math.abs(normalize(index - START));
   const imagePriority = distanceFromStart <= 2 ? 'high' : 'low';
-  card.innerHTML = `<picture><source media="(max-width: 699px)" data-srcset="${item.mobile}"><img class="photo" alt="" draggable="false" decoding="async" fetchpriority="${imagePriority}" data-src="${item.img}"></picture><div class="depth-shade" aria-hidden="true"></div><div class="rim"></div><span class="glass-pass" aria-hidden="true"></span><div class="content"></div><div class="hover-desc"></div>`;
+  card.innerHTML = `<picture>
+    <source type="image/avif" media="(max-width: 699px)" data-srcset="${cardFormat(item.mobile,'avif')}">
+    <source type="image/avif" data-srcset="${cardFormat(item.img,'avif')}">
+    <source type="image/webp" media="(max-width: 699px)" data-srcset="${cardFormat(item.mobile,'webp')}">
+    <source type="image/webp" data-srcset="${cardFormat(item.img,'webp')}">
+    <source media="(max-width: 699px)" data-srcset="${item.mobile}">
+    <img class="photo" alt="" draggable="false" decoding="async" fetchpriority="${imagePriority}" data-src="${item.img}">
+  </picture><div class="depth-shade" aria-hidden="true"></div><div class="rim"></div><span class="glass-pass" aria-hidden="true"></span><div class="content"></div><div class="hover-desc"></div>`;
   const photo = card.querySelector('.photo');
-  const showCard = () => card.classList.add('image-ready');
-  photo.addEventListener('load', showCard, {once:true});
-  photo.addEventListener('error', showCard, {once:true});
-  if (photo.complete && photo.naturalWidth) showCard();
+  cardImagesReady.push(new Promise(resolve => {
+    let settled = false;
+    const finish = () => {
+      if(settled)return;
+      settled = true;
+      card.classList.add('image-ready');
+      if(!photo.naturalWidth)photo.style.visibility='hidden';
+      resolve();
+    };
+    photo.addEventListener('load', () => photo.decode().catch(()=>{}).then(finish), {once:true});
+    photo.addEventListener('error', finish, {once:true});
+  }));
   renderLabel(card.querySelector('.content'), item.label);
   card.querySelector('.hover-desc').textContent = item.hover;
   card.addEventListener('click', event => {
@@ -226,26 +247,22 @@ const els = DATA.map((item, index) => {
     }
   });
   gallery.appendChild(card);
-  if(distanceFromStart<=2)loadCardPhoto(card);
+  loadCardPhoto(card);
   return card;
 });
 
-// Start with the five front cards. Fill the back arc in small batches.
-window.addEventListener('load',()=>{
- const remaining=els.filter(card=>card.querySelector('.photo').dataset.src);
- const next=()=>{
-  const batch=remaining.splice(0,2);
-  if(!batch.length)return;
-  Promise.all(batch.map(card=>new Promise(resolve=>{
-   const photo=card.querySelector('.photo');
-   photo.addEventListener('load',resolve,{once:true});
-   photo.addEventListener('error',resolve,{once:true});
-   loadCardPhoto(card);
-   if(photo.complete)resolve();
-  }))).then(()=>setTimeout(next,100));
- };
- setTimeout(next,300);
-},{once:true});
+// Prepare the complete ring behind the opening scene; do not reveal individual cards.
+const pageLoaded = new Promise(resolve => {
+  if(document.readyState==='complete')resolve();
+  else window.addEventListener('load',resolve,{once:true});
+});
+Promise.all([...cardImagesReady,pageLoaded,document.fonts.ready]).then(()=>{
+  layout();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.body.dataset.galleryReady='true';
+    window.parent.postMessage({type:'meridiam:gallery-ready'},location.origin);
+  }));
+});
 
 function normalize(offset) {
   return ((offset + N / 2) % N + N) % N - N / 2;
@@ -527,6 +544,8 @@ function openCard(index) {
   if (preview.open) return;
   const source = els[index].getBoundingClientRect();
   previousFocus = document.activeElement;
+  document.getElementById('previewAvif').srcset = cardFormat(DATA[index].img,'avif');
+  document.getElementById('previewWebp').srcset = cardFormat(DATA[index].img,'webp');
   document.getElementById('previewImage').src = DATA[index].img;
   document.getElementById('previewImage').alt = DATA[index].label;
   renderLabel(document.getElementById('previewTitle'), DATA[index].label);
