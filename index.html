@@ -6,16 +6,18 @@
 <meta name="theme-color" content="#02060d">
 <meta name="description" content="Меридиам — студия интерактивных решений. Делаем ценность вашего продукта очевидной.">
 <title>Меридиам — студия интерактивных решений</title>
-<link rel="preload" href="first/three.min.js" as="script">
+
 <link rel="preload" href="first/meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
 <script>
 // Start the exact textures the scene will use before its iframe and Three.js load.
 (() => {
+ if(location.hash==='#directions')return;
+ const script=document.createElement('link');script.rel='preload';script.as='script';script.href='first/three.min.js';document.head.append(script);
  const mobile=matchMedia('(max-width: 760px) and (pointer: coarse), (max-width: 600px)').matches;
- const maps=mobile?['earth-day-mobile.jpg','earth-night-mobile.jpg','earth-clouds-mobile.jpg']:['earth-day-desktop.jpg','earth-night.png','earth-clouds-desktop.jpg'];
+ const maps=mobile?['earth-day-mobile.avif','earth-night-mobile.avif','earth-clouds-mobile.avif']:['earth-day-desktop.avif','earth-night.webp','earth-clouds-desktop.avif'];
  for(const name of maps){
   const link=document.createElement('link');
-  link.rel='preload';link.as='image';link.crossOrigin='anonymous';link.href='first/'+name;
+  link.rel='preload';link.as='image';link.type=name.endsWith('.avif')?'image/avif':'image/webp';link.crossOrigin='anonymous';link.href='first/'+name;
   document.head.append(link);
  }
 })();
@@ -74,11 +76,11 @@ body[data-transition="orbit"].departing .sunrise-light{animation:orbit-sun 4.4s 
  body.reduced .sun-whiteout,body.reduced .sunrise-light{animation:none!important}
 }
 </style>
-<script defer src="transition.js?rev=liquid-glass-1"></script>
+<script defer src="transition.js?rev=fast-orbit-1"></script>
 </head>
 <body>
-<iframe class="page" id="first-page" title="Меридиам — Земля" src="first/index.html"></iframe>
-<iframe class="page" id="second-page" title="Меридиам — галерея направлений" data-src="second/index.html?rev=liquid-glass-1" inert aria-hidden="true"></iframe>
+<iframe class="page" id="first-page" title="Меридиам — Земля" data-src="first/index.html?rev=fast-orbit-1"></iframe>
+<iframe class="page" id="second-page" title="Меридиам — галерея направлений" data-src="second/index.html?rev=fast-orbit-1" inert aria-hidden="true"></iframe>
 <div class="sunrise-light" aria-hidden="true"></div>
 <div class="sun-whiteout" aria-hidden="true"></div>
 <p class="status" role="status" hidden>Загружаем галерею…</p>
