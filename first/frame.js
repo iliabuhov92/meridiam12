@@ -35,9 +35,10 @@ window.addEventListener('message', event => {
   zoomStart = performance.now();
   explore.disabled = true;
   root.classList.add('departing');
+  requestFrame();
   document.getElementById('meridiam-contact').inert = true;
  }
- if (event.data?.type === 'meridiam:pause') scenePaused = true;
+ if (event.data?.type === 'meridiam:pause') { scenePaused = true; stopFrame(); }
  if (event.data?.type === 'meridiam:reset') {
   scenePaused = false;
   zoomed = false;
@@ -46,7 +47,8 @@ window.addEventListener('message', event => {
   root.classList.remove('departing');
   document.getElementById('meridiam-contact').inert = false;
   reveal(false);
-  trigger.focus({ preventScroll: true });
+  requestFrame();
+  if (!coarse()) trigger.focus({ preventScroll: true });
  }
 });
 document.getElementById('return').addEventListener('click',()=>{arrival.hidden=true;zoomStart=null;zoomed=false;root.classList.remove('zooming');reveal(false);trigger.focus();});
@@ -63,7 +65,7 @@ const mobileScene = matchMedia("(max-width: 760px) and (pointer: coarse), (max-w
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobileScene ? 1.5 : 2));renderer.setClearColor(0x000000,0);document.getElementById('scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.z=3.8;
 const group=new THREE.Group();scene.add(group);
-const geometry=new THREE.SphereGeometry(1, mobileScene ? 80 : 128, mobileScene ? 56 : 96),loader=new THREE.TextureLoader();
+const geometry=new THREE.SphereGeometry(1, mobileScene ? 80 : 128, mobileScene ? 56 : 96);
 const manager=new THREE.LoadingManager();
 let earthTexturesReady=false,earthRevealScheduled=false;
 function beginEarthIntroduction(){
@@ -87,6 +89,8 @@ document.addEventListener('meridiam:intro-start',beginEarthIntroduction,{once:tr
 manager.onLoad=()=>{
  if(loadFailed){const l=document.getElementById('loading');l.textContent='Не удалось загрузить поверхность Земли. Обнови страницу.';l.style.visibility='visible';return;}
  // Paint a complete first frame before lifting the darkness.
+ mapsLoaded=true;
+ requestFrame();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   root.classList.add('ready');
   earthTexturesReady=true;
@@ -94,22 +98,39 @@ manager.onLoad=()=>{
   window.parent.postMessage({type:'meridiam:earth-ready'},location.origin);
  }));
 };
-const texLoader=new THREE.TextureLoader(manager);
-function texture(url){return texLoader.load(url,undefined,undefined,()=>{loadFailed=true;});}
-const day=texture(mobileScene?'earth-day-mobile.jpg':'earth-day-desktop.jpg');
-const night=texture(mobileScene?'earth-night-mobile.jpg':'earth-night.png');
-const clouds=texture(mobileScene?'earth-clouds-mobile.jpg':'earth-clouds-desktop.jpg');
+// Retain the same texture object even when an older browser needs the JPEG/PNG.
+function texture(name, fallback, onReady, required=false){
+ const map=new THREE.Texture();
+ const loader=new THREE.ImageLoader(required ? manager : undefined);
+ function ready(image){
+  map.image=image;
+  map.needsUpdate=true;
+  if(onReady)onReady(map);
+  requestFrame();
+ }
+ loader.load(name,ready,undefined,()=>{
+  loader.load(fallback,ready,undefined,()=>{if(required)loadFailed=true;});
+ });
+ return map;
+}
+const size=mobileScene?'mobile':'desktop';
+const day=texture('earth-day-'+size+'.avif','earth-day-'+size+'.jpg',null,true);
+const night=mobileScene?texture('earth-night-mobile.avif','earth-night-mobile.jpg',null,true)
+                       :texture('earth-night.webp','earth-night.png',null,true);
+const clouds=texture('earth-clouds-'+size+'.avif','earth-clouds-'+size+'.jpg',null,true);
 const nightDetail=night;
 const textureAnisotropy = Math.min(mobileScene ? 2 : 4, renderer.capabilities.getMaxAnisotropy());
-[day, night, nightDetail, clouds].forEach(map => {
+[day, night, clouds].forEach(map => {
  map.anisotropy = textureAnisotropy;
 });
 nightDetail.wrapS = THREE.RepeatWrapping;
 const cloudShadowOffset={value:0},auroraCloudOffset={value:0};
-const cinematicGrade = { value: 0 };
-const earthMat=new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudOffset:cloudShadowOffset,dayMap:{value:day},nightMap:{value:night},nightDetailMap:{value:nightDetail},detailPixel:{value:new THREE.Vector2(1/(mobileScene?1024:2048),1/(mobileScene?512:1024))},cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.48).normalize()}},vertexShader:`varying vec2 vUv; varying vec3 vNormal; varying vec3 vPosition;void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.0);vPosition=p.xyz;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float cinematic;uniform float cloudOffset;uniform sampler2D dayMap;uniform sampler2D nightMap;uniform sampler2D nightDetailMap;uniform vec2 detailPixel;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;
+const cinematicGrade = { value: .85 };
+const earthMat=new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudOffset:cloudShadowOffset,dayMap:{value:day},nightMap:{value:night},nightDetailMap:{value:nightDetail},detailPixel:{value:new THREE.Vector2(1/(mobileScene?1024:2048),1/(mobileScene?512:1024))},cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.26).normalize()}},vertexShader:`varying vec2 vUv; varying vec3 vNormal; varying vec3 vPosition;void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.0);vPosition=p.xyz;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float cinematic;uniform float cloudOffset;uniform sampler2D dayMap;uniform sampler2D nightMap;uniform sampler2D nightDetailMap;uniform vec2 detailPixel;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;
 void main(){vec3 n=normalize(vNormal),eye=normalize(-vPosition);float mu=dot(n,lightDirection);float sun=smoothstep(-.06,.22,mu);vec3 d=texture2D(dayMap,vUv).rgb;vec3 city=texture2D(nightMap,vUv).rgb;float c=texture2D(cloudMap,vec2(fract(vUv.x+cloudOffset+.002),vUv.y-.002)).r;
-vec3 base=d*(vec3(.025,.045,.075)+sun*vec3(.85,.84,.78));base*=1.-.26*c*sun;
+float diffuse=pow(max(mu,0.),.62);
+vec3 base=d*(vec3(.018,.029,.046)+diffuse*vec3(1.18,1.14,1.05));
+base*=1.-.36*c*sun;
 float lights=max(0.,(city.r+city.g)*.5-city.b*.65-.035);base+=vec3(1.,.66,.30)*pow(lights,.9)*3.2*(1.-sun)*(.95-.5*c);
 // Keep the silhouette dark without an added blue rim.
 base*=mix(.48,1.,smoothstep(0.,.18,max(dot(n,eye),0.)));
@@ -128,17 +149,17 @@ float detailedLights = clamp(detailCentre * 1.18 - detailMean * .18, 0., 1.);
 float cityHalo = max(0., detailMean - .06);
 vec3 oldEmission = vec3(1., .66, .30) * pow(lights, .9) * 3.2 * (1. - sun) * (.95 - .5 * c);
 oldEmission *= mix(.48, 1., smoothstep(0., .18, max(dot(n, eye), 0.)));
-vec3 newEmission = mix(vec3(1., .62, .28), vec3(1., .88, .64), detailedLights);
-newEmission *= pow(max(detailedLights - .012, 0.), .9) * 2.7 * (1. - sun) * (.94 - .62 * c);
+vec3 newEmission = mix(vec3(1., .73, .46), vec3(1., .90, .72), detailedLights);
+newEmission *= pow(max(detailedLights - .012, 0.), .9) * 2.6 * (1. - sun) * (.94 - .62 * c);
 // Compress the brightest city cores gradually to preserve their internal detail.
 newEmission = newEmission / (vec3(1.) + newEmission * .50);
 vec3 cinema = max(vec3(0.), base - oldEmission) + newEmission;
 cinema *= mix(vec3(.67, .80, .96), vec3(1.10, 1.015, .90), sun);
 cinema *= 1. - .10 * c * sun;
 cinema += vec3(1., .62, .25) * cityHalo * .055 * (1. - sun);
-float water = smoothstep(.015, .15, d.b - d.r) * (1. - c * .85);
-float seaReflection = pow(max(0., dot(reflect(-lightDirection, n), eye)), 72.) * water * sun;
-cinema += vec3(1., .91, .76) * seaReflection * .13;
+float water = smoothstep(.012, .11, d.b - max(d.r,d.g*.82)) * (1. - c * .85);
+float seaReflection = pow(max(0., dot(reflect(-lightDirection, n), eye)), 38.) * water * sun;
+cinema += vec3(1., .91, .76) * seaReflection * .27;
 float twilight = exp(-pow((mu - .035) * 8., 2.));
 cinema += d * vec3(.045, .018, .006) * twilight;
 float luminance = dot(cinema, vec3(.2126, .7152, .0722));
@@ -147,15 +168,52 @@ cinema = cinema / (vec3(1.) + max(cinema - .82, vec3(0.)) * .24);
 gl_FragColor=vec4(mix(base, cinema, cinematic),1.);}
 `});
 const earth=new THREE.Mesh(geometry,earthMat);earth.rotation.y=4.38;earth.rotation.x=.16;earth.rotation.z=-.08;group.add(earth);
-const cloudLayer=new THREE.Mesh(new THREE.SphereGeometry(1.006,mobileScene?48:80,mobileScene?32:56),new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.48).normalize()}},transparent:true,depthWrite:false,vertexShader:earthMat.vertexShader,fragmentShader:`uniform float cinematic;uniform sampler2D cloudMap;uniform vec3 lightDirection;varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;void main(){float c=texture2D(cloudMap,vUv).r;float sun=smoothstep(-.12,.35,dot(normalize(vNormal),lightDirection));vec3 col=mix(vec3(.17,.25,.35),vec3(.92,.96,1.),sun);float limb=smoothstep(0.,.2,max(dot(normalize(vNormal),normalize(-vPosition)),0.));col*=mix(.4,1.,limb);
-vec3 litCloud = col * mix(vec3(.60, .74, .92), vec3(1.07, 1.015, .92), sun);
-float forwardScatter = pow(max(0., dot(normalize(-vPosition), -lightDirection)), 8.);
-litCloud += vec3(1., .82, .61) * forwardScatter * sun * .09;
-col = mix(col, litCloud, cinematic);
-gl_FragColor=vec4(col,smoothstep(.12,.85,c)*.88*smoothstep(0.,.12,max(dot(normalize(vNormal),normalize(-vPosition)),0.)));}`}));cloudLayer.rotation.copy(earth.rotation);group.add(cloudLayer);
-const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.002,mobileScene?40:64,mobileScene?28:48),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,vertexShader:`varying vec3 vNormal;varying vec3 vEye;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vEye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec3 vNormal;varying vec3 vEye;void main(){vec3 n=normalize(vNormal);float rim=pow(max(0.,1.-abs(dot(n,normalize(vEye)))),8.);float sun=smoothstep(-.45,.5,dot(n,normalize(vec3(-.75,.62,-.48))));gl_FragColor=vec4(.12,.13,.14,rim*.018*sun);}`}));group.add(atmosphere);
-// Fixed light bloom at the upper left limb, independent of rotating geography.
-const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;const gc=glowCanvas.getContext('2d'),gradient=gc.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(255,255,240,1)');gradient.addColorStop(.06,'rgba(255,215,150,0.95)');gradient.addColorStop(.23,'rgba(255,166,70,0.2)');gradient.addColorStop(1,'rgba(255,120,40,0)');gc.fillStyle=gradient;gc.fillRect(0,0,128,128);const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.set(-.73,.63,.45);glow.scale.set(.65,.65,1);glow.visible=false;group.add(glow);
+const cloudLayer=new THREE.Mesh(new THREE.SphereGeometry(1.006,mobileScene?48:80,mobileScene?32:56),new THREE.ShaderMaterial({uniforms:{cinematic:cinematicGrade,cloudMap:{value:clouds},lightDirection:{value:new THREE.Vector3(-.75,.62,-.26).normalize()}},transparent:true,depthWrite:false,vertexShader:earthMat.vertexShader,fragmentShader:`uniform float cinematic;uniform sampler2D cloudMap;uniform vec3 lightDirection;
+varying vec2 vUv;varying vec3 vNormal;varying vec3 vPosition;
+void main(){
+ vec3 n=normalize(vNormal),eye=normalize(-vPosition);
+ float c=texture2D(cloudMap,vUv).r;
+ float mu=dot(n,lightDirection);
+ float sun=smoothstep(-.09,.28,mu);
+ // Two nearby density samples shape cloud relief without another texture.
+ float nearDensity=texture2D(cloudMap,vUv+vec2(-.0015,.001)).r;
+ float farDensity=texture2D(cloudMap,vUv+vec2(.0015,-.001)).r;
+ float relief=clamp((nearDensity-farDensity)*1.7,-.22,.26);
+ float diffuse=pow(max(mu,0.),.52);
+ vec3 col=vec3(.055,.078,.115)+vec3(.97,.97,.94)*diffuse;
+ col*=1.+relief*sun;
+ float twilight=exp(-pow((mu+.005)*10.,2.));
+ col+=vec3(.16,.085,.035)*twilight*smoothstep(.15,.7,c);
+ float limb=pow(1.-max(dot(n,eye),0.),3.);
+ col=mix(col,vec3(.18,.39,.65),limb*sun*.25);
+ float alpha=smoothstep(.10,.83,c)*.92;
+ alpha*=smoothstep(0.,.08,max(dot(n,eye),0.));
+ gl_FragColor=vec4(col,alpha);
+}`}));cloudLayer.rotation.copy(earth.rotation);group.add(cloudLayer);
+// A thin optical shell: approximate path length, sunlight and a soft outer falloff.
+// No screen-space bloom or extra image downloads are needed.
+const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.018,mobileScene?64:96,mobileScene?40:64),new THREE.ShaderMaterial({
+ uniforms:{lightDirection:earthMat.uniforms.lightDirection},
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.FrontSide,
+ vertexShader:earthMat.vertexShader,
+ fragmentShader:`uniform vec3 lightDirection;varying vec3 vNormal;varying vec3 vPosition;
+ void main(){
+  vec3 n=normalize(vNormal),eye=normalize(-vPosition);
+  float facing=max(dot(n,eye),0.);
+  float outer=1.018;
+  float impact2=outer*outer*(1.-facing*facing);
+  float halfPath=sqrt(max(outer*outer-impact2,0.));
+  float path=impact2<1.?halfPath-sqrt(max(1.-impact2,0.)):2.*halfPath;
+  float optical=1.-exp(-path*7.);
+  float mu=dot(n,lightDirection);
+  float lit=smoothstep(-.24,.42,mu);
+  float sunset=exp(-pow((mu+.03)*9.,2.));
+  vec3 tint=mix(vec3(.10,.34,.76),vec3(.46,.65,.91),smoothstep(.12,.65,mu)*.5);
+  tint=mix(tint,vec3(.72,.36,.15),sunset*.30);
+  float limb=pow(1.-facing,2.);
+  gl_FragColor=vec4(tint,optical*limb*(.025+.52*lit));
+ }`
+}));group.add(atmosphere);
 // Aurora sheets are projected onto spherical shells, not placed over the viewport.
 const mPath=document.getElementById('m-path'),pathLength=mPath.getTotalLength();
 const invEarth=earth.quaternion.clone().conjugate();
@@ -211,27 +269,58 @@ for(let layer=0;layer<3;layer++){
  const mat=new THREE.ShaderMaterial({uniforms:{cloudOffset:auroraCloudOffset,cloudMap:{value:clouds},strength:{value:layer===0?1.65:1.15}},vertexShader:auroraVertex,fragmentShader:auroraFragment,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
  const sheet=new THREE.Mesh(meshGeo,mat);sheet.renderOrder=5+layer;group.add(sheet);
 }
-// Optional close-up detail never holds up the first frame or mobile visitors.
+// Higher-resolution maps are requested only on interaction, never during opening.
 let detailRequested=false;
 function requestDetail(){
- if(mobileScene||detailRequested||!root.classList.contains('ready'))return;
+ if(detailRequested||!root.classList.contains('ready'))return;
  detailRequested=true;
- new THREE.TextureLoader().load('earth-night-detail.jpg',map=>{
+
+ if(mobileScene){
+  texture('earth-day-desktop.avif','earth-day-desktop.jpg',map=>{
+   map.anisotropy=textureAnisotropy;
+   earthMat.uniforms.dayMap.value=map;
+   day.dispose();
+  });
+  texture('earth-clouds-desktop.avif','earth-clouds-desktop.jpg',map=>{
+   map.anisotropy=textureAnisotropy;
+   group.children.forEach(mesh=>{
+    const uniform=mesh.material?.uniforms?.cloudMap;
+    if(uniform)uniform.value=map;
+   });
+   clouds.dispose();
+  });
+ }
+ texture('earth-night-detail.webp','earth-night-detail.jpg',map=>{
   map.wrapS=THREE.RepeatWrapping;map.anisotropy=textureAnisotropy;
   earthMat.uniforms.nightDetailMap.value=map;
   earthMat.uniforms.detailPixel.value.set(1/4096,1/2048);
- },undefined,()=>{});
+ });
 }
 planet.addEventListener('pointerenter',requestDetail);
+planet.addEventListener('pointerdown',requestDetail);
 trigger.addEventListener('focus',requestDetail);
 explore.addEventListener('click',requestDetail);
 document.querySelector('.monogram').style.visibility='hidden';
 // The smoked glass CTA replaces the former storm effect.
 
 let baseZ=3.8;
+let frameId=null, mapsLoaded=false, elapsed=0, previous=null, last=-Infinity;
+function requestFrame(){
+ if(frameId===null && mapsLoaded && !scenePaused && !document.hidden)
+  frameId=requestAnimationFrame(frame);
+}
+function stopFrame(){
+ if(frameId!==null)cancelAnimationFrame(frameId);
+ frameId=null;
+ previous=null;
+}
 function resize() {
- resizeStars();
- renderer.setSize(W, H);
+ if(W!==root.clientWidth || H!==root.clientHeight)resizeStars();
+ const pixelRatio=renderer.getPixelRatio();
+ if(renderer.domElement.width!==Math.floor(W*pixelRatio) || renderer.domElement.height!==Math.floor(H*pixelRatio))
+  renderer.setSize(W,H);
+ last=-Infinity;
+ requestFrame();
  camera.aspect = W / H;
  // Both rectangles use viewport coordinates. Their difference stays local
  // to the scene when the document is scrolled or pinch-zoomed.
@@ -260,14 +349,16 @@ layoutObserver.observe(root);
 layoutObserver.observe(planet);
 document.getElementById('scene').addEventListener('webglcontextlost',()=>{document.getElementById('loading').textContent='Сцена приостановлена. Обнови страницу.';});
 // Advance only while visible and loaded, preserving the approved opening pose.
-let elapsed=0,previous=null,last=0;
-document.addEventListener('visibilitychange',()=>{previous=null;});
+const projectedSun=new THREE.Vector3(), centre=new THREE.Vector3(), orbitLight=new THREE.Vector3();
+const baseLight=new THREE.Vector3(-.75,.62,-.26).normalize();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFrame();else requestFrame();});
 function frame(now){
- requestAnimationFrame(frame);
+ frameId=null;
  if(document.hidden || scenePaused){previous=null;return;}
+ if(!reduced)requestFrame();
  const dt=previous===null?0:Math.min((now-previous)/1000,.1);previous=now;
  if(!reduced&&root.classList.contains('ready')&&!loadFailed)elapsed+=dt;
- const earthAngle=elapsed*Math.PI*2/90,cloudAngle=elapsed*Math.PI*2/120;
+ const earthAngle=elapsed*Math.PI*2/270,cloudAngle=elapsed*Math.PI*2/330;
  earth.rotation.y=4.38+earthAngle;
  cloudLayer.rotation.y=4.38+cloudAngle;
  cloudShadowOffset.value=(earthAngle-cloudAngle)/(2*Math.PI);
@@ -278,18 +369,19 @@ function frame(now){
  const gradeIn = Math.min(progress / .27, 1);
  const gradeOut = Math.max(0, (progress - .78) / .22);
  cinematicGrade.value = departureVariant === 'orbit' && !reduced
-  ? gradeIn * gradeIn * (3 - 2 * gradeIn) * (.92 - .28 * gradeOut)
-  : 0;
- root.style.setProperty('--cinematic-strength', String(cinematicGrade.value));
+  ? .85 + .15 * gradeIn * gradeIn * (3 - 2 * gradeIn) * (1. - .28 * gradeOut)
+  : .85;
+ if(zoomStart!==null || root.style.getPropertyValue('--cinematic-strength')!=='0.85')
+  root.style.setProperty('--cinematic-strength', String(cinematicGrade.value));
  const travel = reduced ? 0 : progress * progress * progress * (progress * (progress * 6 - 15) + 10);
 
  if (departureVariant === 'orbit') {
   // Move around the planet on a real spherical arc. Toward the end, aim
   // above its centre so its upper limb aligns with the gallery horizon.
-  const radius = baseZ + (1.16 - baseZ) * travel;
+  const radius = baseZ + (1.38 - baseZ) * travel;
   const azimuth = travel * 1.65;
   const elevation = travel * .20;
-  const centre = new THREE.Vector3(
+  centre.set(
    group.position.x * travel,
    group.position.y * travel,
    0
@@ -306,12 +398,12 @@ function frame(now){
   camera.rotateX((angularRadius - horizonHeight) * travel);
   camera.rotateY(Math.atan(.24 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * travel);
   camera.updateMatrixWorld();
-  const orbitLight = new THREE.Vector3(-.75, .62, -.48).normalize().transformDirection(camera.matrixWorldInverse);
+  orbitLight.copy(baseLight).transformDirection(camera.matrixWorldInverse);
   earthMat.uniforms.lightDirection.value.copy(orbitLight);
   cloudLayer.material.uniforms.lightDirection.value.copy(orbitLight);
 
   if (zoomStart !== null) {
-   const projectedSun = sunlightPosition.clone().project(camera);
+   projectedSun.copy(sunlightPosition).project(camera);
    window.parent.postMessage({
     type: 'meridiam:sun-position',
     x: (projectedSun.x + 1) / 2,
@@ -329,7 +421,7 @@ function frame(now){
   );
   if (zoomStart !== null) {
    camera.updateMatrixWorld();
-   const projectedSun = sunlightPosition.clone().project(camera);
+   projectedSun.copy(sunlightPosition).project(camera);
    window.parent.postMessage({
     type: 'meridiam:sun-position',
     x: (projectedSun.x + 1) / 2,
@@ -349,9 +441,6 @@ function frame(now){
   );
  }
 
- root.style.setProperty('--departure-dawn', '0');
-
- glow.material.opacity=1;renderer.render(scene,camera);
+ renderer.render(scene,camera);
 }
-requestAnimationFrame(frame);
 })();
